@@ -1,0 +1,11 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+.vscode/
+.idea/
+
+# Node (not used by the game, but here in case tooling is added later)
+node_modules/
+npm-debug.log*

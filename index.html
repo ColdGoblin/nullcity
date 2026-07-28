@@ -1,0 +1,2627 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NULL/CITY — פרק 1: הנעלמים</title>
+<link rel="stylesheet" href="assets/tailwind.css">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="preload" as="image" href="assets/bg_title.webp" type="image/webp">
+<style>
+  :root{
+    --neon-p:#a855f7; --neon-c:#22d3ee; --neon-pink:#f472b6; --ice:#60a5fa;
+    --bg:#050208; --glass:rgba(14,8,26,.84);
+  }
+  *{ -webkit-tap-highlight-color:transparent; letter-spacing:0 !important; }
+  html,body{ height:100%; background:var(--bg); overflow:hidden; }
+  body{ font-family:'Rubik','Segoe UI',sans-serif; color:#f3edff; font-size:18px; }
+  .mono{ font-family:'Cascadia Code','Consolas',monospace; }
+  .display{ font-family:'Orbitron','Karantina',sans-serif; }
+  .heb-display{ font-family:'Karantina','Rubik',sans-serif; }
+  .zone .heb-display,#hud .heb-display,.mobile-tools,.mobile-team{ font-family:'Rubik','Segoe UI',sans-serif; }
+
+  .glow-a,.glow-b{ position:fixed; border-radius:50%; filter:blur(90px); pointer-events:none; z-index:0; }
+  .glow-a{ width:60vw;height:60vw; background:radial-gradient(circle,rgba(168,85,247,.16),transparent 70%); top:-20vw; left:-15vw; animation:drift 22s ease-in-out infinite alternate; }
+  .glow-b{ width:55vw;height:55vw; background:radial-gradient(circle,rgba(34,211,238,.12),transparent 70%); bottom:-18vw; right:-12vw; animation:drift 28s ease-in-out infinite alternate-reverse; }
+  @keyframes drift{ from{transform:translate(0,0) scale(1)} to{transform:translate(6vw,4vh) scale(1.15)} }
+
+  .gridfloor{ position:fixed; left:-40%; right:-40%; bottom:-14vh; height:48vh; z-index:0; pointer-events:none; opacity:.5;
+    background:
+      linear-gradient(rgba(5,2,8,0) 0%, rgba(5,2,8,.9) 90%),
+      repeating-linear-gradient(90deg, rgba(34,211,238,.16) 0 1px, transparent 1px 70px),
+      repeating-linear-gradient(0deg, rgba(168,85,247,.18) 0 1px, transparent 1px 44px);
+    transform:perspective(620px) rotateX(63deg);
+    animation:floor 12s linear infinite; }
+  @keyframes floor{ from{background-position:0 0,0 0,0 0} to{background-position:0 0,0 0,0 176px} }
+
+  #scene-bg{ position:fixed; inset:0; z-index:0; pointer-events:none; background-size:cover; background-position:center;
+    opacity:0; transition:opacity 1.2s ease; }
+  #scene-bg.on{ opacity:.35; }
+
+  .scanlines{ position:fixed; inset:0; z-index:50; pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 1px,transparent 1px 3px); }
+  .vignette{ position:fixed; inset:0; z-index:49; pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%); }
+  #particles{ position:fixed; inset:0; z-index:1; pointer-events:none; }
+
+  .glass{ background:var(--glass); backdrop-filter:blur(8px) saturate(140%); -webkit-backdrop-filter:blur(8px) saturate(140%);
+    border:1px solid rgba(168,85,247,.28); box-shadow:0 0 40px rgba(168,85,247,.10), inset 0 1px 0 rgba(255,255,255,.06); }
+  .glass-c{ border-color:rgba(34,211,238,.34); box-shadow:0 0 40px rgba(34,211,238,.10), inset 0 1px 0 rgba(255,255,255,.06); }
+  .glass-ice{ border-color:rgba(96,165,250,.45); box-shadow:0 0 40px rgba(96,165,250,.14), inset 0 1px 0 rgba(255,255,255,.06); }
+
+  .frame{ position:relative; }
+  .corner{ position:absolute; width:16px; height:16px; border:2px solid var(--neon-c); opacity:.85; pointer-events:none; }
+  .c-tl{ top:-2px; left:-2px; border-right:0; border-bottom:0; border-top-left-radius:8px; }
+  .c-tr{ top:-2px; right:-2px; border-left:0; border-bottom:0; border-top-right-radius:8px; }
+  .c-bl{ bottom:-2px; left:-2px; border-right:0; border-top:0; border-bottom-left-radius:8px; }
+  .c-br{ bottom:-2px; right:-2px; border-left:0; border-top:0; border-bottom-right-radius:8px; }
+
+  .neon-text{ text-shadow:0 0 12px rgba(168,85,247,.9),0 0 40px rgba(168,85,247,.4); }
+  .neon-cyan{ text-shadow:0 0 12px rgba(34,211,238,.9),0 0 40px rgba(34,211,238,.4); }
+
+  .glitch-title{ position:relative; display:inline-block; }
+  .glitch-title::before,.glitch-title::after{ content:attr(data-text); position:absolute; inset:0; opacity:.8; pointer-events:none; }
+  .glitch-title::before{ color:var(--neon-c); animation:gt1 3.1s steps(2) infinite; clip-path:inset(15% 0 60% 0); }
+  .glitch-title::after{ color:var(--neon-pink); animation:gt2 2.3s steps(2) infinite; clip-path:inset(60% 0 12% 0); }
+  @keyframes gt1{ 0%,92%{transform:translate(0)} 94%{transform:translate(-5px,2px)} 96%{transform:translate(4px,-1px)} 98%{transform:translate(-2px,1px)} }
+  @keyframes gt2{ 0%,90%{transform:translate(0)} 92%{transform:translate(5px,1px)} 95%{transform:translate(-4px,-2px)} 97%{transform:translate(2px,2px)} }
+
+  .btn{ transition:all .18s ease; cursor:pointer; user-select:none; }
+  .btn:hover{ transform:translateY(-2px); box-shadow:0 0 24px rgba(34,211,238,.35); border-color:rgba(34,211,238,.8); }
+  .btn:active{ transform:translateY(0) scale(.98); }
+  button:focus-visible,[role="button"]:focus-visible,input:focus-visible{ outline:2px solid var(--neon-c); outline-offset:3px; }
+
+  .choice{ position:relative; overflow:hidden; transition:all .18s ease; cursor:pointer; border:1px solid rgba(168,85,247,.32); }
+  .choice::before{ content:''; position:absolute; right:0; top:0; bottom:0; width:3px; background:linear-gradient(180deg,var(--neon-c),var(--neon-p)); opacity:.5; transition:opacity .2s; }
+  .choice::after{ content:''; position:absolute; top:0; right:-70%; width:45%; height:100%;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.13),transparent); transition:right .45s ease; }
+  .choice:hover{ border-color:var(--neon-c); background:rgba(34,211,238,.09); transform:translateX(-6px); }
+  .choice:hover::before{ opacity:1; }
+  .choice:hover::after{ right:115%; }
+
+  .caret::after{ content:'▮'; animation:blink 1s steps(1) infinite; color:var(--neon-c); }
+  @keyframes blink{ 50%{opacity:0} }
+
+  .glitch{ animation:glitch .3s steps(2) infinite; }
+  @keyframes glitch{ 0%{transform:translate(0);filter:none} 25%{transform:translate(-2px,1px);filter:hue-rotate(90deg)} 50%{transform:translate(2px,-1px)} 75%{transform:translate(-1px,-1px);filter:hue-rotate(-60deg)} }
+  .shake{ animation:shake .4s ease; }
+  @keyframes shake{ 0%,100%{transform:translate(0)} 20%{transform:translate(-8px,2px)} 40%{transform:translate(8px,-2px)} 60%{transform:translate(-5px,1px)} 80%{transform:translate(5px,-1px)} }
+  .neuro-hit{ animation:neuroHit .65s steps(2); }
+  @keyframes neuroHit{ 0%,100%{filter:none} 18%{filter:contrast(1.8) hue-rotate(120deg);transform:translateX(-5px)} 38%{filter:invert(.2) saturate(2);transform:translateX(6px)} 62%{filter:contrast(1.5) hue-rotate(-90deg);transform:translateX(-3px)} }
+
+  .fade-in{ animation:fadeIn .6s ease both; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
+  .fade-slow{ animation:fadeIn 1.4s ease both; }
+  .pop{ animation:pop .35s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes pop{ from{opacity:0; transform:scale(.7)} to{opacity:1; transform:scale(1)} }
+
+  .portrait{ width:96px; height:96px; border-radius:18px; flex-shrink:0;
+    background:linear-gradient(145deg,rgba(168,85,247,.18),rgba(34,211,238,.12));
+    border:1px solid rgba(168,85,247,.45); box-shadow:0 0 24px rgba(168,85,247,.3); overflow:hidden; }
+  .portrait.speaking{ border-color:var(--neon-c); box-shadow:0 0 34px rgba(34,211,238,.5); }
+  .portrait img{ width:100%; height:100%; object-fit:cover; }
+
+  .sigil{ aspect-ratio:1; border-radius:14px; border:1px solid rgba(168,85,247,.35); cursor:pointer;
+    background:rgba(16,9,30,.72); transition:all .12s ease; display:flex; align-items:center; justify-content:center;
+    font-size:clamp(22px,4.2vw,34px); line-height:1; }
+  .sigil:hover{ border-color:var(--neon-c); transform:scale(1.05); }
+  .sigil.lit{ transform:scale(1.1); }
+  .sigil.good{ border-color:#4ade80 !important; box-shadow:0 0 16px rgba(74,222,128,.6) !important; }
+  .sigil.bad{ border-color:#f43f5e !important; box-shadow:0 0 16px rgba(244,63,94,.7) !important; }
+
+  .meter{ height:8px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .meter>div{ height:100%; border-radius:99px; transition:width .4s ease; }
+
+  .file-row{ cursor:pointer; transition:all .15s ease; border:1px solid transparent; }
+  .file-row:hover{ background:rgba(34,211,238,.07); border-color:rgba(34,211,238,.3); }
+  .file-row.read{ opacity:.7; }
+
+  .zone{ cursor:pointer; transition:all .18s ease; border:1px solid rgba(168,85,247,.3); position:relative; overflow:hidden; }
+  .zone:hover{ border-color:var(--neon-c); transform:translateY(-3px); box-shadow:0 0 22px rgba(34,211,238,.25); }
+  .zone.target{ border-color:#f59e0b; box-shadow:0 0 22px rgba(245,158,11,.35); }
+  .zone.done{ border-color:#4ade80; box-shadow:0 0 18px rgba(74,222,128,.35); }
+  .inv-item{ cursor:pointer; transition:all .15s ease; border:1px solid rgba(168,85,247,.4); }
+  .inv-item:hover{ border-color:var(--neon-c); transform:translateY(-2px); }
+  .inv-item.sel{ border-color:#f59e0b; background:rgba(245,158,11,.14); box-shadow:0 0 14px rgba(245,158,11,.4); }
+
+  .slot{ width:58px; height:58px; border-radius:12px; border:2px dashed rgba(168,85,247,.45);
+    display:flex; align-items:center; justify-content:center; font-size:30px; background:rgba(16,9,30,.6); }
+  .slot.filled{ border-style:solid; border-color:var(--neon-c); box-shadow:0 0 14px rgba(34,211,238,.4); }
+
+  .riddle-input{ background:rgba(16,9,30,.8); border:1px solid rgba(96,165,250,.5); border-radius:14px;
+    padding:14px 18px; font-size:22px; color:#e8f2ff; width:100%; text-align:center; outline:none;
+    font-family:'Rubik',sans-serif; transition:all .2s; }
+  .riddle-input:focus{ border-color:var(--ice); box-shadow:0 0 22px rgba(96,165,250,.35); }
+
+  .ghostlog{ opacity:.38; transition:opacity .3s; }
+  .ghostlog:hover{ opacity:.75; }
+
+  #info-panel{ background:rgba(2,1,6,.82); backdrop-filter:blur(12px); }
+  .ally-dot{ width:8px;height:8px;border-radius:50%;display:inline-block;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.8); }
+  .ally-dot.warn{ background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.8); }
+  .ally-dot.off{ background:#f43f5e;box-shadow:0 0 8px rgba(244,63,94,.8); }
+
+  #hud{ gap:.5rem; }
+  #stage{ align-items:flex-start !important; }
+  #stage>div{ margin-top:auto; margin-bottom:auto; }
+  #hud-objective{ max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #hud-mobile-menu{ display:none; }
+  .hud-label-short{ display:none; }
+  .braille-cell{ min-width:62px; }
+  .braille-pattern{ display:grid; grid-template-columns:repeat(2,12px); grid-template-rows:repeat(3,12px); gap:5px 9px; justify-content:center; direction:ltr; }
+  .braille-dot{ width:12px; height:12px; border-radius:50%; border:1px solid rgba(167,139,250,.55); background:rgba(30,18,52,.9); }
+  .braille-dot.on{ background:#67e8f9; border-color:#a5f3fc; box-shadow:0 0 9px rgba(34,211,238,.8); }
+  .braille-dots{ font-size:11px; color:#a78bfa; margin-top:.45rem; direction:ltr; }
+  .braille-ref{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.4rem; direction:ltr; }
+  .braille-ref-item{ padding:.45rem .2rem; text-align:center; }
+  .braille-ref-item .braille-pattern{ transform:scale(.68); margin:-4px 0; }
+  #maze-canvas{ width:100%; aspect-ratio:800/420; display:block; border-radius:8px; cursor:crosshair; touch-action:none; background:#05020a; }
+  .maze-legend{ display:flex; flex-wrap:wrap; gap:.75rem; font-size:.8rem; }
+  .maze-swatch{ width:12px;height:12px;border-radius:3px;display:inline-block;margin-left:.3rem; }
+  .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after{
+    animation-duration:.001ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important;
+    transition-duration:.001ms !important;
+  }
+  .reduced-motion #particles,.reduced-motion .scanlines,.reduced-motion .glow-a,.reduced-motion .glow-b,.reduced-motion .gridfloor{ display:none !important; }
+
+  @media (max-width: 760px){
+    body{ font-size:16px; }
+    #hud.hud-on{ display:grid !important; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"context status" "objective menu"; gap:.4rem; top:.5rem; left:.5rem; right:.5rem; }
+    #hud-context{ grid-area:context; min-width:0; }
+    #hud-brand{ display:none; }
+    #hud-loc{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #hud-status{ grid-area:status; gap:.35rem; }
+    #hud-life{ padding:.25rem .55rem; gap:.35rem; }
+    #hud-life .meter{ width:54px; }
+    #hud-life .hud-label-full{ display:none; }
+    #hud-life .hud-label-short{ display:inline; }
+    #hud-allies,#hud-trace,#hud-actions{ display:none !important; }
+    #hud-objective{ grid-area:objective; max-width:none; font-size:11px; padding:.3rem .55rem; }
+    #hud-menu-btn{ grid-area:menu; display:inline-flex !important; align-items:center; justify-content:center; min-width:42px; }
+    #hud-mobile-menu.open{ display:block; position:fixed; top:82px; left:.5rem; right:.5rem; z-index:70; padding:.65rem; }
+    #hud-mobile-menu .mobile-tools{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.4rem; }
+    #hud-mobile-menu .mobile-team{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; margin-bottom:.55rem; }
+    #stage{ align-items:flex-start !important; padding:7.8rem .85rem 2rem !important; }
+    #stage>div{ margin-top:0; margin-bottom:auto; }
+    #toasts{ top:7.2rem; left:.75rem; right:.75rem; }
+    #toasts>div{ width:100%; }
+    .portrait{ width:70px; height:70px; border-radius:12px; }
+    .choice{ padding:.8rem 1rem !important; font-size:1rem !important; }
+    .braille-ref{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .slot{ width:50px; height:50px; font-size:25px; }
+    #info-panel>div{ padding:1.25rem; max-height:88vh; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.001ms !important; }
+    #particles,.scanlines,.glow-a,.glow-b,.gridfloor{ display:none !important; }
+  }
+
+  ::-webkit-scrollbar{ width:8px } ::-webkit-scrollbar-thumb{ background:rgba(168,85,247,.4); border-radius:99px }
+</style>
+</head>
+<body>
+
+<div class="glow-a"></div><div class="glow-b"></div>
+<div class="gridfloor"></div>
+<div id="scene-bg"></div>
+<canvas id="particles"></canvas>
+<div class="vignette"></div><div class="scanlines"></div>
+
+<!-- HUD -->
+<div id="hud" class="fixed top-3 left-3 right-3 z-40 hidden items-center justify-between mono text-xs" dir="ltr" aria-label="מצב המשחק">
+  <div id="hud-context" class="flex gap-2 min-w-0">
+    <span id="hud-brand" class="glass px-3 py-1 rounded-full text-purple-300">NULL/CITY · CH.1</span>
+    <span id="hud-loc" class="glass glass-c px-3 py-1 rounded-full text-cyan-300"></span>
+  </div>
+  <div id="hud-objective" class="glass px-3 py-1 rounded-full text-amber-200" dir="rtl">מטרה: התחברו למערכת</div>
+  <div id="hud-status" class="flex gap-2 items-center">
+    <span id="hud-timer" class="glass px-3 py-1 rounded-full text-cyan-200">⏱ 35:00</span>
+    <span id="hud-life" class="glass px-3 py-1 rounded-full text-emerald-300 flex items-center gap-2"><span class="hud-label-full">NEURO</span><span class="hud-label-short">HP</span><span class="meter w-20"><span id="life-bar" class="block h-full bg-emerald-400" style="width:100%"></span></span><b id="life-val">100</b></span>
+    <span id="hud-allies" class="glass px-3 py-1 rounded-full text-purple-200 flex gap-2" title="ערוצי תמיכה"></span>
+    <span id="hud-trace" class="glass px-3 py-1 rounded-full text-rose-300 hidden">איכון <b id="trace-val">0</b>%</span>
+  </div>
+  <div id="hud-actions" class="flex gap-2 items-center">
+    <button id="rest-btn" class="glass btn px-3 py-1 rounded-full text-emerald-300" title="התאוששות: +כוח חיים תמורת זמן">✚ <span>התאוששות</span></button>
+    <button id="journal-btn" class="glass btn px-3 py-1 rounded-full text-amber-300" title="יומן זיכרון">◫ <span>יומן</span></button>
+    <button id="history-btn" class="glass btn px-3 py-1 rounded-full text-purple-300" title="היסטוריית שיחה">☷ <span>שיחות</span></button>
+    <button id="settings-btn" class="glass btn px-3 py-1 rounded-full text-emerald-300" title="הגדרות">⚙ <span>הגדרות</span></button>
+    <button id="mute" class="glass btn px-3 py-1 rounded-full text-cyan-300" aria-pressed="false">🔊 <span>שמע</span></button>
+  </div>
+  <button id="hud-menu-btn" class="glass btn rounded-full px-3 py-1 text-cyan-300 hidden" aria-expanded="false" aria-controls="hud-mobile-menu" title="פתיחת כלי המשחק">☰</button>
+</div>
+<div id="hud-mobile-menu" class="glass rounded-xl mono text-xs" dir="rtl" aria-label="כלי משחק במובייל">
+  <div id="mobile-team" class="mobile-team"></div>
+  <div class="mobile-tools">
+    <button id="mobile-rest" class="btn glass rounded-lg p-2 text-emerald-300">✚ התאוששות</button>
+    <button id="mobile-journal" class="btn glass rounded-lg p-2 text-amber-300">◫ יומן</button>
+    <button id="mobile-history" class="btn glass rounded-lg p-2 text-purple-300">☷ שיחות</button>
+    <button id="mobile-settings" class="btn glass rounded-lg p-2 text-emerald-300">⚙ הגדרות</button>
+    <button id="mobile-mute" class="btn glass rounded-lg p-2 text-cyan-300">🔊 שמע</button>
+  </div>
+</div>
+
+<div id="toasts" class="fixed top-14 left-4 z-[60] space-y-2 pointer-events-none"></div>
+
+<main id="stage" class="relative z-10 h-full w-full flex items-center justify-center p-4 md:p-8 overflow-y-auto"></main>
+<div id="info-panel" class="fixed inset-0 z-[80] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+  <div class="glass frame rounded-2xl p-6 md:p-8 w-full max-w-3xl max-h-[82vh] overflow-y-auto" tabindex="-1">
+    <button id="panel-close" class="btn glass rounded-lg px-3 py-1 float-left text-cyan-300" aria-label="סגירה">✕</button>
+    <div id="panel-content"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   NULL/CITY — פרק 1: הנעלמים  (v3 · עברית)
+   חוויה אינטראקטיבית בקובץ אחד.
+   🎧 פסקול סינתי מובנה. פלייליסט חלופי:
+   HOME – Resonance · Carpenter Brut · The Midnight
+   ============================================================ */
+
+/* ---------- ART OVERRIDES ----------
+   רוצים גרפיקה משלכם? צרו תיקיית assets/ ליד הקובץ הזה,
+   שימו בה את התמונות (לפי ASSETS.md) והסירו הערות כאן.
+   אם קובץ חסר — הציור המובנה יופיע במקומו אוטומטית. */
+const ART = {
+  portraits:{
+    idan:'assets/av_idan.webp',
+    liza:'assets/av_liza.webp',
+    ariel:'assets/av_ariel.webp',
+    moked:'assets/av_moked.webp',
+    dimitri:'assets/av_dimitri.webp',
+    sys:'assets/av_sys.webp',
+  },
+  backgrounds:{
+    title:'assets/bg_title.webp',
+    city:'assets/bg_city.webp',
+    exchange:'assets/bg_exchange.webp',
+    workshop:'assets/bg_workshop.webp',
+    node:'assets/bg_node.webp',
+    archive:'assets/bg_archive.webp',
+    door:'assets/bg_door.webp',
+    roof:'assets/bg_roof.webp',
+    boardroom:'assets/bg_boardroom.webp',
+  }
+};
+
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+
+/* ---------------- STATE ---------------- */
+const initialState = () => ({
+  trustL:0, trustA:0, trace:0, hp:100, dead:false,
+  hacked:false, deduction:null, evidence:new Set(),
+  pact:false, joked:false, softie:false,
+  inv:[], takenZones:[], nodePowered:false, nodeWired:false, wsScanned:false, breakerMode:'GRID', wsDone:false,
+  lockFails:0, memoryMisses:0, ending:null,
+  memories:[], politics:0, politicsRound:0, politicsResults:[], mazeDone:false, mazeHits:0,
+  assaultClears:0, assaultIndex:0, assaultOrders:{}, assaultProofDone:{}, assaultTeamReady:false,
+  assaultShield:0, assaultRefunds:0, assaultIntel:0, assaultIntelBlocks:{}, assaultBonuses:[], saved:0, alliesUsed:[],
+  allyStrikes:{liza:0,ariel:0,dimitri:0,moked:0}, offline:[], brailleKey:false,
+  dialogueLog:[], choiceTrail:[], sigilReplays:0, metAllies:[],
+  streak:0, bestStreak:0, restsUsed:0, timerStarted:false, timedOut:false,
+  eventsFired:[], eventActive:false, auditIntegrity:2,
+  secrets:[], villainTraces:[], mugCarried:false, citizensLost:0,
+  secQuizScore:0, secQuizMiss:0, securityRound:0, arielEvidence:null, sawContradiction:false, confronted:null,
+  assaultMechanicDone:{}, assaultMiniSeq:{},
+  currentScene:null, objective:'התחברו למערכת', loc:'', bgKey:'title',
+});
+const TOTAL_SECRETS=7;
+const S = initialState();
+const SAVE_KEY='nullcity-save-v4', CHECKPOINT_KEY='nullcity-checkpoint-v4', PREF_KEY='nullcity-prefs-v1', ENDING_KEY='nullcity-endings-v1';
+const systemReducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
+const Prefs=Object.assign({textSpeed:15,reducedMotion:systemReducedMotion,musicVolume:70,sfxVolume:80,soundOn:true,haptics:true,autoAdvance:false,relaxedMode:false},readJSON(PREF_KEY)||{});
+
+function readJSON(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
+function writeJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
+function restoreState(data){
+  const fresh=initialState(), safe=data||{};
+  Object.keys(S).forEach(k=>delete S[k]);
+  Object.assign(S,fresh,safe,{evidence:new Set(safe.evidence||[])});
+  S.dead=false;
+}
+/* ריצה אחת בלבד — אין שמירות ואין מחסומים. מוות או תום זמן = התחלה מחדש.
+   רק העדפות נגישות ורשימת הסיומים שהתגלו נשמרות בין ריצות. */
+function saveGame(){}
+function loadGame(){return false;}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(CHECKPOINT_KEY);}catch{}}
+function discoveredEndings(){return readJSON(ENDING_KEY)||[];}
+function recordEnding(code){const all=discoveredEndings();if(!all.includes(code)){all.push(code);writeJSON(ENDING_KEY,all);}}
+function saveCheckpoint(){}
+function retryCheckpoint(){clearSave();location.reload();}
+function savePrefs(){writeJSON(PREF_KEY,Prefs);document.documentElement.classList.toggle('reduced-motion',!!Prefs.reducedMotion);}
+function haptic(pattern){if(Prefs.haptics&&navigator.vibrate)navigator.vibrate(pattern);}
+savePrefs();
+/* יומן זיכרון — עובדות שסומנו כ"שווה לזכור" */
+function remember(fact){
+  if(S.memories.includes(fact)) return;
+  S.memories.push(fact);
+  AudioSys.mark();
+  consequence('◫ זה חשוב. העובדה נוספה ליומן הזיכרון.','text-amber-300');
+  saveGame();
+}
+function allyMistake(who, reason){
+  if(S.offline.includes(who)) return;
+  S.allyStrikes[who]=(S.allyStrikes[who]||0)+1;
+  if(S.allyStrikes[who]>=3){
+    S.offline.push(who);
+    consequence(`${NAMES[who]} התנתק/ה מערוץ הקרב אחרי יותר מדי טעויות. הסיוע לא יהיה זמין בהסתערות הסופית.`,'text-rose-300');
+  } else if(reason) consequence(`${NAMES[who]}: ${reason} (${S.allyStrikes[who]}/3 לפני ניתוק)`,'text-amber-300');
+  updAllies();
+  saveGame();
+}
+
+/* ---------------- רצף הצלחות: תגמול חיובי ---------------- */
+function puzzleWin(){
+  S.streak++; if(S.streak>S.bestStreak)S.bestStreak=S.streak;
+  if(S.streak>0 && S.streak%3===0){
+    const heal=Math.min(10,100-S.hp);
+    if(heal>0){ S.hp+=heal; updHealth(); }
+    AudioSys.streakSting();
+    const lines=['רצף נקי. הקישור מתייצב.','שלוש במכה. עידן נכנס לקצב.','דימיטרי, בשקט: "עכשיו אתה מקשיב."','ליזה: "ככה כן. תמשיך ככה."'];
+    consequence(`${lines[Math.floor(Math.random()*lines.length)]} ${heal?`(+${heal} כוח חיים)`:''}`,'text-emerald-300');
+  }
+}
+function puzzleFail(){ S.streak=0; }
+
+/* ---------------- זמן מול חיים: התאוששות יזומה ---------------- */
+function canRest(){ return !S.dead && !S.ending && runStartMs && !runFrozen && S.hp<100; }
+function doRest(){
+  if(!canRest()){ consequence('אין צורך בהתאוששות כרגע.','text-purple-300'); return; }
+  const cost=90, heal=Math.min(16,100-S.hp);
+  spendRunTime(cost); S.hp+=heal; S.restsUsed++; updHealth();
+  AudioSys.good(); haptic([30,20,30]);
+  consequence(`ליזה מזרימה מייצב לקישור: +${heal} כוח חיים, אבל גל הניקוי מתקרב (−1:30 על השעון).`,'text-amber-300');
+  updRestBtn();
+}
+function updRestBtn(){
+  const b=$('#rest-btn'); if(!b)return;
+  const ok=canRest(); b.disabled=!ok; b.classList.toggle('opacity-40',!ok);
+}
+
+/* ---------------- סודות נסתרים + עקבות הנבל ---------------- */
+function findSecret(id, text){
+  if(S.secrets.includes(id)) return false;
+  S.secrets.push(id); AudioSys.pickup(); haptic(40);
+  consequence(`◆ סוד ${S.secrets.length}/${TOTAL_SECRETS}: ${text}`,'text-fuchsia-300');
+  return true;
+}
+function findVillainTrace(id, text){
+  const isSecret=findSecret(id, text);
+  if(!S.villainTraces.includes(id)){
+    S.villainTraces.push(id);
+    if(S.villainTraces.length===3) consequence('שלוש עקבות של אותו "יועץ מעבר". התבנית מתחילה להצטייר…','text-fuchsia-300');
+  }
+  return isSecret;
+}
+
+/* ---------------- מחיקת אזרחים: מסלולים פחות רצויים ---------------- */
+function loseCitizens(n, reason){
+  S.citizensLost+=n;
+  consequence(`✗ ${reason} — ${n.toLocaleString('he-IL')} אזרחים נמחקו לפני שהגעת אליהם.`,'text-rose-300');
+  AudioSys.bad();
+}
+
+/* ---------------- TOASTS (השלכות) ---------------- */
+function consequence(txt, color='text-amber-300'){
+  const t=document.createElement('div');
+  t.className=`glass rounded-xl px-4 py-2 text-sm ${color} pop`;
+  t.textContent='◈ '+txt;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .6s, transform .6s'; t.style.opacity=0; t.style.transform='translateX(-20px)';
+    setTimeout(()=>t.remove(),650); }, 2900);
+}
+
+/* ---------------- PARTICLES ---------------- */
+(() => {
+  const c = $('#particles'), x = c.getContext('2d');
+  let W,H,P=[];
+  const resize=()=>{W=c.width=innerWidth;H=c.height=innerHeight;};
+  addEventListener('resize',resize); resize();
+  for(let i=0;i<40;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,s:Math.random()*.35+.08,h:Math.random()<.5?'168,85,247':'34,211,238',o:Math.random()*.5+.15});
+  let last=0;
+  (function loop(t){
+    requestAnimationFrame(loop);
+    if(t-last<33) return; last=t;
+    x.clearRect(0,0,W,H);
+    for(const p of P){
+      p.y-=p.s; if(p.y<-4){p.y=H+4;p.x=Math.random()*W;}
+      x.beginPath(); x.arc(p.x,p.y,p.r,0,7);
+      x.fillStyle=`rgba(${p.h},${p.o})`; x.fill();
+    }
+  })(0);
+})();
+
+/* ---------------- AUDIO — מנוע מוזיקה אדפטיבי ----------------
+   לכל סצנה ערכת-נושא משלה. go() מחליף ערכה לפי n.music. */
+const AudioSys = (() => {
+  let ctx, master, musicMaster, sfxMaster, warm, bright, noiseBuf;
+  let on = Prefs.soundOn, started = false, curTheme = 'calm', timer = null, barN = 0;
+  const ensure = () => {
+    if (ctx) return;
+    ctx = new (window.AudioContext||window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = .8; master.connect(ctx.destination);
+    musicMaster = ctx.createGain(); musicMaster.gain.value = on?Prefs.musicVolume/100:0; musicMaster.connect(master);
+    sfxMaster = ctx.createGain(); sfxMaster.gain.value = on?Prefs.sfxVolume/100:0; sfxMaster.connect(master);
+    const lp = ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=950; lp.Q.value=.4;
+    warm = ctx.createGain(); warm.gain.value=1; warm.connect(lp); lp.connect(musicMaster);
+    bright = ctx.createGain(); bright.gain.value=.9; bright.connect(musicMaster);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  };
+  /* --- קולות --- */
+  const note = (f,t,dur,type='sine',vol=.5,dest) => {         // sfx
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(dest||sfxMaster); o.start(t); o.stop(t+dur+.05);
+  };
+  const pad = (f,t,dur,vol) => {                              // משטח רך
+    [0,-2.5,2.5].forEach(cents=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=f; o.detune.value=cents;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(vol,t+dur*.35);
+      g.gain.linearRampToValueAtTime(vol*.7,t+dur*.7);
+      g.gain.linearRampToValueAtTime(0,t+dur);
+      o.connect(g); g.connect(warm); o.start(t); o.stop(t+dur+.1);
+    });
+  };
+  const bass=(f,t,dur,vol)=>{ const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.03);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(warm); o.start(t); o.stop(t+dur+.05); };
+  const pluck=(f,t,vol)=>{ const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='triangle'; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.4);
+    o.connect(g); g.connect(bright); o.start(t); o.stop(t+.45); };
+  const bell=(f,t,vol)=>{ [1,2.76].forEach((mu,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine'; o.frequency.value=f*mu; const v=vol*(i?0.35:1);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+1.8);
+    o.connect(g); g.connect(bright); o.start(t); o.stop(t+1.9); }); };
+  const kick=(t,vol)=>{ const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(40,t+.18);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+.25);
+    o.connect(g); g.connect(warm); o.start(t); o.stop(t+.3); };
+  const hat=(t,vol)=>{ const s=ctx.createBufferSource(); s.buffer=noiseBuf;
+    const f=ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value=6000;
+    const g=ctx.createGain(); g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+    s.connect(f); f.connect(g); g.connect(bright); s.start(t); s.stop(t+.07); };
+  const wind=(t,dur,vol)=>{ const s=ctx.createBufferSource(); s.buffer=noiseBuf; s.loop=true;
+    const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=350;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+dur*.4); g.gain.linearRampToValueAtTime(0,t+dur);
+    s.connect(f); f.connect(g); g.connect(warm); s.start(t); s.stop(t+dur+.1); };
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+  /* --- ערכות נושא --- */
+  const THEMES = {
+    /* מסך פתיחה — אמביינט מסתורי רגוע */
+    calm:{ len:8000, play(t){
+      const ch=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,220,261.6]][barN%4];
+      ch.forEach((f,i)=>pad(f,t+i*.6,9.5,.11)); pad(ch[0]/2,t,9.5,.13);
+      if(barN%2) bell(ch[(barN>>1)%3]*2, t+3, .018); } },
+    /* פרולוג / העיר — דופק אפל, מתח נבנה */
+    city:{ len:6000, play(t){
+      const ch=[[110,164.8,220],[87.3,130.8,174.6],[73.4,110,146.8],[82.4,123.5,164.8]][barN%4];
+      ch.forEach((f,i)=>pad(f,t+i*.4,7,.07));
+      for(let i=0;i<8;i++) bass(ch[0], t+i*.75, .5, i%2? .05:.09);
+      if(barN%3===2) bell(ch[1]*2, t+2.4, .016); } },
+    /* ליזה — סינת'ווייב חם ואנרגטי */
+    liza:{ len:4000, play(t){
+      const ch=[[220,261.6,329.6],[261.6,329.6,392],[196,246.9,293.7],[174.6,220,261.6]][barN%4];
+      pad(ch[0],t,4.6,.06); pad(ch[2],t+.2,4.4,.05); bass(ch[0]/2,t,3.8,.1);
+      [0,1,2,1,0,2,1,2].forEach((pi,i)=>pluck(ch[pi]*2, t+i*.5, .032));
+      for(let i=0;i<4;i++) hat(t+i+.5,.009); } },
+    /* הסדנה — טינקרינג שובב */
+    shop:{ len:4000, play(t){
+      const scale=[220,261.6,293.7,329.6,392,440,523.3];
+      bass(110,t,3.8,.08);
+      const n=4+Math.floor(Math.random()*3);
+      for(let i=0;i<n;i++) pluck(pick(scale)*(Math.random()<.3?2:1), t+.3+Math.random()*3.2, .04);
+      if(barN%2) hat(t+2,.007); } },
+    /* פריצה — דופק דוחף, מתוח */
+    hack:{ len:2000, play(t){
+      const root=barN%4===3?98:110;
+      pad(root,t,2.4,.05); pad(root*1.5,t,2.4,.03);
+      for(let i=0;i<8;i++) bass(i%4===2?root*1.19:root, t+i*.25, .18, .1);
+      for(let i=0;i<8;i++) hat(t+i*.25+.125, .006);
+      if(barN%4===3) bell(root*4, t+1.5, .016); } },
+    /* דימיטרי — קרח: דרון עמוק ופעמונים קפואים */
+    ice:{ len:10000, play(t){
+      pad(55,t,11,.13); pad(82.4,t+1,10,.08);
+      const bells=[987.8,1318.5,1568,1760,2093];
+      const n=3+Math.floor(Math.random()*3);
+      for(let i=0;i<n;i++) bell(pick(bells), t+1+Math.random()*8, .02);
+      wind(t,10,.018); } },
+    /* הארכיון — חקירה מסתורית */
+    archive:{ len:8000, play(t){
+      const ch=[[110,130.8,164.8],[103.8,130.8,155.6]][barN%2];
+      ch.forEach((f,i)=>pad(f,t+i*.5,9,.08));
+      const mel=[261.6,220,196,246.9,174.6];
+      for(let i=0;i<3;i++) pluck(pick(mel), t+1+i*2.3, .026);
+      bass(ch[0]/2, t, 1.2, .1); bass(ch[0]/2, t+4, 1.2, .08); } },
+    /* הגג — מלנכולי, רוח */
+    roof:{ len:9000, play(t){
+      const ch=[[220,246.9,329.6],[196,261.6,293.7],[174.6,220,261.6],[164.8,246.9,329.6]][barN%4];
+      ch.forEach((f,i)=>pad(f,t+i*.7,10,.1)); pad(ch[0]/2,t,10,.11);
+      const mel=[440,523.3,493.9,392,329.6];
+      bell(mel[barN%5], t+2, .026); bell(mel[(barN+2)%5], t+5.5, .02);
+      wind(t,9,.014); } },
+    /* ההחלטה — פעימות לב ומתח */
+    moral:{ len:4000, play(t){
+      pad(110,t,4.6,.07); pad(116.5,t,4.6,.04); pad(220,t,4.6,.03);
+      kick(t,.09); kick(t+.4,.06); kick(t+2,.09); kick(t+2.4,.06);
+      if(barN%2) bell(880,t+1,.01); } },
+    /* אפילוג — התרה חמה */
+    end:{ len:8000, play(t){
+      const ch=[[174.6,220,261.6],[130.8,164.8,196],[196,246.9,293.7],[220,261.6,329.6]][barN%4];
+      ch.forEach((f,i)=>pad(f,t+i*.5,9,.1)); pad(ch[0]/2,t,9,.12);
+      [0,1,2].forEach(i=>bell(ch[i]*2, t+2+i*1.4, .016)); } },
+  };
+  const scheduleBar = () => {
+    if (!on) return;
+    const th = THEMES[curTheme]||THEMES.calm;
+    th.play(ctx.currentTime + .05); barN++;
+    timer = setTimeout(scheduleBar, th.len);
+  };
+  return {
+    start(){ ensure(); if(started) return; started=true; scheduleBar(); },
+    setTheme(name){
+      if(!THEMES[name] || name===curTheme) return;
+      curTheme=name; barN=0;
+      if(ctx && started && on){ clearTimeout(timer); scheduleBar(); }
+    },
+    toggle(){ ensure(); on=!on; Prefs.soundOn=on; savePrefs(); clearTimeout(timer);
+      if(on&&started) scheduleBar();
+      musicMaster.gain.value = on?Prefs.musicVolume/100:0;
+      sfxMaster.gain.value = on?Prefs.sfxVolume/100:0; return on; },
+    setVolumes(){ if(!ctx)return; musicMaster.gain.value=on?Prefs.musicVolume/100:0; sfxMaster.gain.value=on?Prefs.sfxVolume/100:0; },
+    duck(active){if(!ctx)return;musicMaster.gain.value=on?(Prefs.musicVolume/100)*(active?.18:1):0;},
+    isOn(){return on;},
+    blip(){ if(!ctx||!on)return; note(540+Math.random()*80, ctx.currentTime, .03, 'sine', .012); },
+    click(){ if(!ctx||!on)return; note(520,ctx.currentTime,.07,'sine',.08); note(1040,ctx.currentTime+.03,.05,'sine',.04); },
+    pickup(){ if(!ctx||!on)return; const t=ctx.currentTime; note(660,t,.09,'triangle',.09); note(880,t+.07,.12,'triangle',.07); },
+    combine(){ if(!ctx||!on)return; const t=ctx.currentTime; [440,554,659,880].forEach((f,i)=>note(f,t+i*.06,.18,'triangle',.08)); },
+    good(){ if(!ctx||!on)return; const t=ctx.currentTime;[523,659,784].forEach((f,i)=>note(f,t+i*.09,.25,'triangle',.1)); },
+    bad(){ if(!ctx||!on)return; const t=ctx.currentTime; note(160,t,.3,'triangle',.14); note(110,t+.1,.35,'triangle',.12); },
+    alarm(){ if(!ctx||!on)return; const t=ctx.currentTime; for(let i=0;i<3;i++){note(880,t+i*.3,.12,'triangle',.07); note(660,t+i*.3+.15,.12,'triangle',.07);} },
+    ice(){ if(!ctx||!on)return; const t=ctx.currentTime; [1318,988,659,440,330].forEach((f,i)=>note(f,t+i*.08,.35,'sine',.07)); },
+    glitch(){ if(!ctx||!on)return; const t=ctx.currentTime; for(let i=0;i<6;i++) note(200+Math.random()*1200, t+i*.05, .04,'triangle',.05); },
+    streakSting(){ if(!ctx||!on)return; const t=ctx.currentTime; [659,880,1319,1760].forEach((f,i)=>note(f,t+i*.07,.5,'triangle',.09)); },
+    mark(){ if(!ctx||!on)return; const t=ctx.currentTime; [880,1174,1318].forEach((f,i)=>note(f,t+i*.08,.5,'sine',.06)); },
+  };
+})();
+
+/* ---------------- PORTRAITS ---------------- */
+const PORTRAITS = {
+  moked: `<svg viewBox="0 0 100 100"><rect x="22" y="26" width="56" height="46" rx="12" fill="none" stroke="#a855f7" stroke-width="3"/>
+    <line x1="50" y1="14" x2="50" y2="26" stroke="#a855f7" stroke-width="3"/><circle cx="50" cy="11" r="4" fill="#22d3ee"/>
+    <circle cx="38" cy="46" r="5" fill="#22d3ee"><animate attributeName="opacity" values="1;.2;1" dur="2.3s" repeatCount="indefinite"/></circle>
+    <circle cx="62" cy="46" r="5" fill="#22d3ee"><animate attributeName="opacity" values="1;.2;1" dur="1.7s" repeatCount="indefinite"/></circle>
+    <path d="M38 60 Q50 66 62 60" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+    <line x1="14" y1="82" x2="86" y2="82" stroke="#22d3ee" stroke-width="2" opacity=".5" stroke-dasharray="4 4"/></svg>`,
+  liza: `<svg viewBox="0 0 100 100"><path d="M28 38 Q28 16 50 16 Q72 16 72 38 L72 62 Q66 56 64 44 L36 44 Q34 58 28 62 Z" fill="#22d3ee" opacity=".85"/>
+    <circle cx="50" cy="48" r="20" fill="#1a1030" stroke="#22d3ee" stroke-width="2"/>
+    <circle cx="43" cy="46" r="2.6" fill="#e2d9f3"/><circle cx="57" cy="46" r="2.6" fill="#e2d9f3"/>
+    <path d="M43 56 Q50 61 57 56" stroke="#f472b6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M24 44 Q20 52 26 58" stroke="#a855f7" stroke-width="3" fill="none"/>
+    <rect x="20" y="48" width="7" height="10" rx="3" fill="#a855f7"/>
+    <path d="M30 80 Q50 70 70 80 L70 92 L30 92 Z" fill="#0e0820" stroke="#22d3ee" stroke-width="2"/></svg>`,
+  ariel: `<svg viewBox="0 0 100 100"><circle cx="50" cy="44" r="21" fill="#1a1030" stroke="#a855f7" stroke-width="2"/>
+    <path d="M29 40 Q32 22 50 22 Q68 22 71 40 L71 34 Q68 18 50 18 Q32 18 29 34 Z" fill="#6b7280"/>
+    <rect x="35" y="40" width="12" height="9" rx="4" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+    <rect x="53" y="40" width="12" height="9" rx="4" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+    <line x1="47" y1="44" x2="53" y2="44" stroke="#22d3ee" stroke-width="2.4"/>
+    <path d="M40 58 Q45 56 50 58 Q55 60 60 58 Q55 66 50 66 Q45 66 40 58Z" fill="#4b5563"/>
+    <path d="M44 57 L56 57" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M28 82 Q50 70 72 82 L72 92 L28 92 Z" fill="#0e0820" stroke="#a855f7" stroke-width="2"/></svg>`,
+  idan: `<svg viewBox="0 0 100 100"><path d="M27 50 Q23 20 50 18 Q77 20 73 50 L68 40 Q50 34 32 40 Z" fill="#a855f7" opacity=".8"/>
+    <circle cx="50" cy="47" r="19" fill="#1a1030" stroke="#a855f7" stroke-width="2"/>
+    <circle cx="43" cy="46" r="2.4" fill="#22d3ee"/><circle cx="57" cy="46" r="2.4" fill="#22d3ee"/>
+    <path d="M42 57 L58 57" stroke="#e2d9f3" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M40 66 Q50 72 60 66" stroke="#374151" stroke-width="5" fill="none"/>
+    <path d="M28 82 Q50 72 72 82 L72 92 L28 92 Z" fill="#0e0820" stroke="#22d3ee" stroke-width="2"/></svg>`,
+  dimitri: `<svg viewBox="0 0 100 100">
+    <polygon points="50,10 78,30 72,68 50,88 28,68 22,30" fill="#0a1020" stroke="#60a5fa" stroke-width="2.5"/>
+    <polygon points="50,22 66,34 62,60 50,72 38,60 34,34" fill="none" stroke="#60a5fa" stroke-width="1.5" opacity=".5"/>
+    <line x1="36" y1="44" x2="46" y2="44" stroke="#93c5fd" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="opacity" values="1;.3;1" dur="3.1s" repeatCount="indefinite"/></line>
+    <line x1="54" y1="44" x2="64" y2="44" stroke="#93c5fd" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="opacity" values="1;.3;1" dur="2.6s" repeatCount="indefinite"/></line>
+    <path d="M42 58 L58 58" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="50" y1="88" x2="50" y2="96" stroke="#60a5fa" stroke-width="2" stroke-dasharray="3 3"/>
+    <line x1="22" y1="30" x2="12" y2="24" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/>
+    <line x1="78" y1="30" x2="88" y2="24" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/></svg>`,
+  sys: `<svg viewBox="0 0 100 100"><polygon points="50,16 82,72 18,72" fill="none" stroke="#f43f5e" stroke-width="3"/>
+    <line x1="50" y1="36" x2="50" y2="56" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="50" cy="64" r="2.6" fill="#f43f5e"/></svg>`,
+};
+function portraitHTML(who){
+  const src = ART.portraits[who];
+  if(src) return `<img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=PORTRAITS['${who}']">`;
+  return PORTRAITS[who]||'';
+}
+const NAMES = { moked:'מוקד-7', liza:'L1ZA', ariel:'אריאל', idan:'עידן (אתה)', dimitri:'דימיטרי', sys:'⚠ מערכת', narrator:'' };
+const COLORS = { moked:'text-purple-300', liza:'text-cyan-300', ariel:'text-purple-200', idan:'text-pink-300', dimitri:'text-blue-300', sys:'text-rose-400' };
+
+/* ---------------- TYPEWRITER ---------------- */
+let typing = null;
+function typeText(el, text, speed=Prefs.textSpeed){
+  return new Promise(res=>{
+    let i=0; el.textContent=''; el.classList.add('caret');
+    const done=()=>{ el.textContent=text; el.classList.remove('caret'); clearInterval(typing); typing=null; res(); };
+    if(speed<=0){done();el._skip=done;return;}
+    typing = setInterval(()=>{
+      el.textContent += text[i++];
+      if(i%6===0) AudioSys.blip();
+      if(i>=text.length) done();
+    }, speed);
+    el._skip = done;
+  });
+}
+
+/* ---------------- HELPERS ---------------- */
+function clearStage(){ stage.innerHTML=''; stage.onclick=null; document.onkeydown=null; closeMobileMenu(); }
+function setLoc(t,bgKey){
+  S.loc=t; S.bgKey=bgKey||null;
+  $('#hud-loc').textContent = t;
+  const bg=$('#scene-bg');
+  if(bgKey && ART.backgrounds[bgKey]){ bg.style.backgroundImage=`url("${ART.backgrounds[bgKey]}")`; bg.classList.add('on'); }
+  else bg.classList.remove('on');
+}
+const OBJECTIVES={
+  boot:'בדקו מי פתח את הפנייה הבלתי אפשרית',
+  toLiza:'מצאו את ליזה ב־THE EXCHANGE',
+  WORKSHOP:'אבחן את הצומת והשלימו את מסלול האתחול',
+  BRAILLE:'פענחו את סיסמת הברייל של המסוף',
+  ws_done:'פרצו את חומת הסיגילים של מרידיאן',
+  HACK:'חזרו על רצף הסיגילים בלי לנחש',
+  after_liza_link:'עקבו אחרי הקול שמגיע מהארכיון',
+  RIDDLE1:'הוכיחו לדימיטרי שהקשבתם לשיחות',
+  INVEST:'קראו ארבעה מסמכים ואספו את החותמות',
+  toAriel:'השתמשו בחותמות כדי לפתוח את דלת השירות',
+  DOORLOCK:'הזינו את ארבעת הסמלים לפי מסמכי AUDIT',
+  ARIEL_EVIDENCE:'בחרו את הראיה שמוכיחה תכנון והרשאה, לא רק מניע',
+  arielGate:'עמתו את אריאל עם הראיות',
+  SECURITY_REVIEW:'עברו את ביקורת אבטחת המידע של אריאל',
+  POLITICS:'פתרו את משבר האמון בלי למחוק את האזרחים',
+  dimitri_gate:'עברו את בדיקת הזיכרון האחרונה',
+  RIDDLE2:'חברו את העובדות שנאספו לאורך הלילה',
+  team_rollcall:'כנסו את הצוות לקראת ההסתערות',
+  MAZE:'העבירו את הקישור במבוך בלי לגעת בקירות',
+  NODE_ASSAULT:'הוכיחו את העובדה ואז חברו את המומחה הנכון',
+  assault_done:'בחרו מה לעשות עם הראיות לאחר השחזור',
+  moral:'הכריעו כיצד העיר תגלה את האמת',
+};
+function setObjective(text){S.objective=text||S.objective;$('#hud-objective').textContent='מטרה: '+S.objective;}
+function showHud(){
+  const h=$('#hud');h.classList.remove('hidden');h.classList.add('flex','hud-on');
+  setLoc(S.loc||'',S.bgKey||null);setObjective(S.objective);updHealth();updTrace();updAllies();syncAudioButtons();
+}
+/* ---------------- טיימר ריצה — 35 דקות עד גל הניקוי ---------------- */
+const RUN_SECONDS=35*60;
+let runDeadline=null, runTimerInt=null, runStartMs=null, runFrozen=false, panelPausedAt=null, eventPausedAt=null;
+const runWarn={w10:false,w5:false,w1:false,relaxed:false};
+const RUN_EVENTS=[
+  {id:'district_wave',at:20*60,title:'גל ניקוי מוקדם // רובע 4',who:'liza',text:'מרידיאן הקדימה את המחיקה ברובע 4. אותו ערוץ מחזיק כרגע את עותק הראיות, את הקישור של ליזה ו-900 זהויות שטרם הועתקו. אי אפשר להגן על הכול בלי לשלם מחיר.',choices:[
+    {label:'לנעול את עותק הראיות',desc:'המסמכים נשמרים, אך 900 זהויות והערוץ של ליזה סופגים את הגל.',fx(){loseCitizens(900,'בחרת להגן על הראיות');allyMistake('liza','השארת את הרובע על הערוץ שלי לבדי');}},
+    {label:'להגן על הערוץ של ליזה',desc:'ליזה נשארת יציבה, אך שלמות מראת הביקורת נפגעת והאיכון עולה.',fx(){S.auditIntegrity=Math.max(0,S.auditIntegrity-1);bumpTrace(8);consequence('עותק AUDIT אחד איבד חותמת חיצונית. עדיין אפשר להשתמש בו, אבל יהיה קשה יותר להוכיח שלמות.','text-amber-300');}},
+    {label:'להעביר את התושבים ידנית',desc:'אף תושב לא נמחק, אבל ההעברה צורכת שתי דקות יקרות.',fx(){spendRunTime(120);consequence('900 זהויות הועברו למסלול קר. המחיר: 02:00 מהשעון.','text-cyan-300');}},
+    {label:'לספוג את העומס בקישור',desc:'עידן וליזה מפצלים את הפגיעה: זמן וחיים תמורת הצלת הכול.',fx(){spendRunTime(45);neuroHit(12,'עומס רובע 4 עבר דרך הקישור');S.trustL++;consequence('הראיות, הערוץ והתושבים נשמרו. ליזה לא תשכח שנשארת איתה.','text-emerald-300');}},
+  ]},
+  {id:'drone_sweep',at:10*60,title:'סריקת רחפנים // טבעת הקמפוס',who:'moked',text:'טבעת רחפנים סוגרת על המסלול שלכם. אפשר לחכות, לרוץ, לזייף יעד או להעביר את חתימת הסריקה דרך הקישור העצבי.',choices:[
+    {label:'להמתין במסלול מת',desc:'45 שניות יורדות, אך האיכון נחתך ב-12%.',fx(){spendRunTime(45);S.trace=Math.max(0,S.trace-12);updTrace();consequence('הרחפנים חולפים. −12% איכון, −00:45.','text-cyan-300');}},
+    {label:'לרוץ לפני הסגירה',desc:'לא מבזבז זמן, אך מוסיף 14% איכון.',fx(){bumpTrace(14);consequence('הגעתם לפני הטבעת, והיא קיבלה צילום נקי של המסלול. +14% איכון.','text-rose-300');}},
+    {label:'לתת למוקד-7 לזייף קריאת שירות',desc:'אם הערוץ שלו חי, הרחפנים ירדפו אחרי תקלה שלא קיימת.',fx(){if(!S.offline.includes('moked')){S.trace=Math.max(0,S.trace-8);updTrace();consequence('מוקד-7 פתח 300 פניות על רחפן עם "רעש מוזר". הסריקה הוסטה. −8% איכון.','text-emerald-300');}else{neuroHit(10,'הזיוף נשלח דרך ערוץ מנותק');bumpTrace(6);}}},
+    {label:'לצרוב את חתימת הסריקה',desc:'12 כוח חיים נשרפים, אבל לא אובד זמן והאיכון יורד.',fx(){neuroHit(12,'חתימת הרחפן נצרבה בקישור');S.trace=Math.max(0,S.trace-10);updTrace();consequence('החתימה נעלמה יחד עם שכבה מהקישור. −10% איכון.','text-amber-300');}},
+  ]},
+];
+function fmtTime(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function startRunTimer(){
+  runStartMs=Date.now(); runDeadline=runStartMs+RUN_SECONDS*1000; runFrozen=false;
+  runWarn.w10=runWarn.w5=runWarn.w1=false;
+  clearInterval(runTimerInt); runTimerInt=setInterval(tickRunTimer,500); tickRunTimer();
+}
+function tickRunTimer(){
+  const el=$('#hud-timer'); if(!el||runFrozen) return;
+  const left=(runDeadline-Date.now())/1000;
+  el.textContent='⏱ '+fmtTime(left);
+  el.className='glass px-3 py-1 rounded-full '+(left>300?'text-cyan-200':left>60?'text-amber-300':'text-rose-300 glitch');
+  if(!runWarn.w10&&left<=600){runWarn.w10=true;consequence('מוקד-7: גל הניקוי של מרידיאן במרחק 10 דקות.','text-amber-300');}
+  if(!runWarn.w5&&left<=300){runWarn.w5=true;AudioSys.alarm();consequence('5 דקות. גל הניקוי ננעל על MIRROR-0.','text-amber-300');}
+  if(!runWarn.w1&&left<=60){runWarn.w1=true;AudioSys.alarm();consequence('דקה אחת. עכשיו או לעולם לא.','text-rose-300');}
+  maybeRunEvent(left);
+  if(left<=0){
+    clearInterval(runTimerInt);
+    if(Prefs.relaxedMode){ freezeRunTimer(); if(!runWarn.relaxed){ runWarn.relaxed=true; consequence('מצב סיפור: גל הניקוי מוקפא. קחו את הזמן — הסיפור ממשיך.','text-emerald-300'); } return; }
+    if(!S.ending&&!S.dead){ S.timedOut=true; go('end_timeout'); }
+  }
+}
+function freezeRunTimer(){
+  if(runFrozen)return; runFrozen=true; clearInterval(runTimerInt);
+  const el=$('#hud-timer'); if(el){el.className='glass px-3 py-1 rounded-full text-emerald-300';}
+}
+function spendRunTime(sec){ if(runDeadline){ runDeadline-=sec*1000; tickRunTimer(); } }
+function runElapsed(){ return runStartMs?Math.round((Date.now()-runStartMs)/1000):0; }
+function maybeRunEvent(left){
+  if(S.eventActive||S.dead||S.ending||!S.timerStarted)return;
+  const ev=RUN_EVENTS.find(e=>left<=e.at&&!S.eventsFired.includes(e.id));
+  if(ev)showRunEvent(ev);
+}
+function showRunEvent(ev){
+  S.eventActive=true;S.eventsFired.push(ev.id);eventPausedAt=Date.now();clearInterval(runTimerInt);AudioSys.alarm();
+  const overlay=document.createElement('div');overlay.id='run-event';overlay.className='fixed inset-0 z-[95] bg-black/85 flex items-center justify-center p-4';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+  overlay.innerHTML=`<div class="glass frame rounded-2xl p-5 md:p-7 w-full max-w-2xl fade-in">${corners}
+    <div class="flex items-center gap-3 mb-3"><div class="portrait" style="width:58px;height:58px">${portraitHTML(ev.who)}</div><div><div class="mono text-xs text-rose-300">DYNAMIC INTERRUPTION</div><div class="heb-display text-2xl text-amber-300">${ev.title}</div></div></div>
+    <p class="text-lg text-purple-50 leading-relaxed mb-4">${ev.text}</p><div id="event-choices" class="space-y-2"></div></div>`;
+  document.body.appendChild(overlay);stage.setAttribute('inert','');$('#hud').setAttribute('inert','');
+  const close=()=>{const paused=Date.now()-eventPausedAt;runDeadline+=paused;eventPausedAt=null;S.eventActive=false;overlay.remove();stage.removeAttribute('inert');$('#hud').removeAttribute('inert');if(!S.dead&&!S.ending){runTimerInt=setInterval(tickRunTimer,500);tickRunTimer();}};
+  ev.choices.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='choice glass rounded-xl px-4 py-3 w-full text-right';b.innerHTML=`<span class="mono text-cyan-300 ml-3">${String(i+1).padStart(2,'0')}</span><b>${c.label}</b><small class="block mr-9 mt-1 text-purple-300">${c.desc}</small>`;b.onclick=()=>{AudioSys.click();c.fx();close();};$('#event-choices').appendChild(b);});
+  setTimeout(()=>overlay.querySelector('button')?.focus(),0);
+}
+function updTrace(){
+  const el=$('#hud-trace'); el.classList.toggle('hidden', S.trace<=0);
+  $('#trace-val').textContent = S.trace;
+}
+function bumpTrace(n){ S.trace=Math.min(100,S.trace+n); updTrace(); saveGame(); }
+function updHealth(){
+  $('#life-val').textContent=S.hp;
+  const bar=$('#life-bar'); bar.style.width=S.hp+'%';
+  bar.className=`block h-full ${S.hp>55?'bg-emerald-400':S.hp>25?'bg-amber-400':'bg-rose-500'}`;
+  $('#hud-life').className=`glass px-3 py-1 rounded-full flex items-center gap-2 ${S.hp>55?'text-emerald-300':S.hp>25?'text-amber-300':'text-rose-300'}`;
+  updRestBtn();
+}
+function neuroHit(n, reason){
+  if(S.dead) return;
+  const before=S.hp;S.hp=Math.max(0,S.hp-n); updHealth(); AudioSys.bad();haptic([45,35,80]);
+  document.body.classList.remove('neuro-hit'); void document.body.offsetWidth; document.body.classList.add('neuro-hit');
+  consequence(`נוירופידבק: ${reason} — ${n} כוח חיים`, S.hp>25?'text-amber-300':'text-rose-300');
+  if(before>55&&S.hp<=55) consequence('אזהרה: הקישור העצבי נחלש. עצרו ונצלו את היומן לפני ניסיון נוסף.','text-amber-300');
+  if(before>25&&S.hp<=25) consequence('סכנה קריטית: טעות כבדה נוספת עלולה להקפיא את עידן.','text-rose-300');
+  if(S.hp<=0){
+    if(Prefs.relaxedMode){ S.hp=1; updHealth(); consequence('מצב סיפור: הקישור התייצב על 1 במקום להיקרע. אפשר להמשיך.','text-emerald-300'); saveGame(); return; }
+    S.dead=true; document.onkeydown=null; setTimeout(()=>go('end_frozen'),650);
+  }
+  else saveGame();
+}
+function updAllies(){
+  const met=(S.metAllies||[]).filter(a=>['liza','ariel','dimitri','moked'].includes(a));
+  $('#hud-allies').classList.toggle('hidden',met.length===0);
+  $('#hud-allies').innerHTML=met.map(a=>{
+    const strikes=S.allyStrikes[a]||0, off=S.offline.includes(a);
+    return `<span class="flex items-center gap-1" title="${NAMES[a]}: ${off?'OFFLINE':strikes+'/3 טעויות'}"><i class="ally-dot ${off?'off':strikes>=2?'warn':''}"></i>${NAMES[a]} <small class="${off?'text-rose-300':''}">${off?'OFFLINE':strikes+'/3'}</small></span>`;
+  }).join('');
+  $('#mobile-team').innerHTML=met.length?met.map(a=>{const strikes=S.allyStrikes[a]||0,off=S.offline.includes(a);return `<div class="glass rounded-lg p-2 flex items-center gap-2"><i class="ally-dot ${off?'off':strikes>=2?'warn':''}"></i><span>${NAMES[a]}</span><b class="mr-auto ${off?'text-rose-300':strikes>=2?'text-amber-300':'text-emerald-300'}">${off?'OFFLINE':strikes+'/3'}</b></div>`;}).join(''):'<div class="text-purple-400 col-span-2">ערוצי הסיוע טרם נפתחו.</div>';
+}
+const MEMORY_LABELS={
+  ws_boot_order:'אתחול LEGACY: GRID מנותק → חיבור 12V על OFF → מעבר ל-UPS → כרטיס הרשאה.',
+  braille_decoder:'לוח השירות מכיל אלפבית ברייל אנגלי מלא. מספור התא: 1-2-3 משמאל, 4-5-6 מימין.',
+  liza_suspended:'ליזה: כל הנמחקים היו בטבלת הרישיונות המושהים.',
+  liza_signed_where:'ליזה: זו הייתה שאילתה חתומה עם WHERE, לא תקלה אקראית.',
+  moked_witness:'אריאל שמר את מוקד-7 כי בוט תמיכה זוכר כל פנייה — הוא עד.',
+  ariel_safe_mode:'הזיוף החליף הסגר במחיקה ושמר את החתימה ואת חותמת הזמן.',
+  ariel_editors:'בעלי הרשאת עריכה: אריאל, ה-CTO ויועץ המעבר האלמוני.',
+  identities_copied:'הזהויות הועתקו החוצה לפני שנמחקו.',
+  resident_lives:'מוקד-7: המטרה אינה רק לנצח את מרידיאן, אלא להחזיר לתושבים את החיים הרגילים שנלקחו.',
+  transition_pattern:'שלוש מערכות נפרדות נושאות את אותה חתימת שירות: TRANSIT-NULL / T.N.',
+  ariel_contradiction:'אריאל טען שהמפתח הפיזי היה בחדר הביקורת; קובץ הנוכחות מציג יציאה מהחדר 11 דקות קודם.',
+  blame_timing:'רשימת האשמים נכתבה ב-05:40, לפני המחיקה ב-06:19.',
+  command_padding:'החלפת QUARANTINE ב-DELETE השאירה ריפוד בתבנית החתומה — עדות להחלפה אוטומטית.',
+  legacy_route:'צומת LEGACY הוא הקופסה האפורה עם בורר GRID/OFF/UPS וקורא כרטיסים.',
+  team_roles:'ליזה שומרת על ההזדהות; אריאל מחזיק סמכות ביקורת; מוקד-7 זוכר את הפניות.',
+};
+const AUDIT_NOTES={purge:'AUDIT-01 · תזמון · ▲ CYAN',memo:'AUDIT-02 · רווח · ◆ AMBER',ciso:'AUDIT-03 · סיכון · ● VIOLET',moked:'AUDIT-04 · עד · ✦ GREEN'};
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+let lastPanelFocus=null;
+function showInfoPanel(kind,filter=null){
+  const panel=$('#info-panel'), content=$('#panel-content');
+  lastPanelFocus=document.activeElement;
+  if(kind==='journal'){
+    const shown=filter?S.memories.filter(k=>filter.includes(k)):S.memories;
+    const mem=shown.length?shown.map(k=>`<li class="glass rounded-xl px-4 py-3">${esc(MEMORY_LABELS[k]||k)}</li>`).join(''):`<li class="text-purple-400/60">${filter?'לא נמצאה ביומן עובדה רלוונטית נוספת. חזרו לשיחות אם דילגתם על פרט.':'עדיין לא סומנה עובדה חשובה.'}</li>`;
+    const docs=S.evidence.size?[...S.evidence].sort((a,b)=>FILES[a].frag-FILES[b].frag).map(k=>`<li class="mono glass rounded-xl px-4 py-3 text-amber-200" dir="ltr">${AUDIT_NOTES[k]}</li>`).join(''):'<li class="text-purple-400/60">עדיין לא נקראו מסמכי AUDIT.</li>';
+    content.innerHTML=`<div id="panel-title" class="heb-display text-3xl text-amber-300 mb-4">◫ יומן הזיכרון של עידן</div>${filter?'<div class="glass rounded-lg px-3 py-2 text-xs text-cyan-300 mb-3">תצוגה מסוננת לשאלה הנוכחית של דימיטרי</div>':''}<div class="text-sm text-purple-300 mb-2">עובדות שסומנו בשיחה כחשובות</div><ul class="space-y-2 mb-6">${mem}</ul><div class="text-sm text-purple-300 mb-2">חותמות מסמכים שנקראו</div><ul class="space-y-2">${docs}</ul>`;
+  } else if(kind==='history') {
+    const rows=S.dialogueLog.length?S.dialogueLog.slice(-40).map(x=>`<div class="border-b border-purple-500/20 py-3"><b class="${COLORS[x.who]||'text-purple-300'}">${esc(NAMES[x.who]||'המספר')}</b><div class="mt-1 text-purple-100 whitespace-pre-wrap">${esc(x.text)}</div></div>`).join(''):'<div class="text-purple-400/60">השיחה רק התחילה.</div>';
+    content.innerHTML=`<div id="panel-title" class="heb-display text-3xl text-purple-300 mb-4">☷ היסטוריית שיחה</div>${rows}`;
+  } else {
+    content.innerHTML=`<div id="panel-title" class="heb-display text-3xl text-emerald-300 mb-5">⚙ הגדרות ונגישות</div>
+      <label class="block glass rounded-xl p-4 mb-3"><span class="block mb-2">מהירות טקסט</span><select id="pref-speed" class="w-full rounded-lg bg-black/50 border border-purple-500/40 p-2"><option value="0">הצגה מיידית</option><option value="8">מהירה</option><option value="15">רגילה</option><option value="28">איטית</option></select></label>
+      <label class="flex items-center justify-between glass rounded-xl p-4 mb-3"><span>הפחתת תנועה והבזקים</span><input id="pref-motion" type="checkbox" class="w-5 h-5 accent-cyan-400"></label>
+      <label class="flex items-center justify-between glass rounded-xl p-4 mb-3"><span>רטט עדין במובייל</span><input id="pref-haptics" type="checkbox" class="w-5 h-5 accent-cyan-400"></label>
+      <label class="flex items-center justify-between glass rounded-xl p-4 mb-3"><span>המשך אוטומטי בדיאלוגים</span><input id="pref-auto" type="checkbox" class="w-5 h-5 accent-cyan-400"></label>
+      <label class="flex items-center justify-between glass rounded-xl p-4 mb-3 gap-4"><span>מצב סיפור <small class="block text-emerald-300/70 mt-1 leading-snug">בלי מוות עצבי ובלי תום זמן — לחוויה רגועה ונגישה. שאר המנגנונים נשארים.</small></span><input id="pref-relaxed" type="checkbox" class="w-5 h-5 accent-emerald-400 shrink-0"></label>
+      <label class="block glass rounded-xl p-4 mb-3"><span class="flex justify-between mb-2"><span>עוצמת מוזיקה</span><b id="music-val">${Prefs.musicVolume}%</b></span><input id="pref-music" type="range" min="0" max="100" step="5" value="${Prefs.musicVolume}" class="w-full accent-cyan-400"></label>
+      <label class="block glass rounded-xl p-4 mb-3"><span class="flex justify-between mb-2"><span>עוצמת אפקטים</span><b id="sfx-val">${Prefs.sfxVolume}%</b></span><input id="pref-sfx" type="range" min="0" max="100" step="5" value="${Prefs.sfxVolume}" class="w-full accent-purple-400"></label>
+      <div class="glass rounded-xl p-4 text-sm text-purple-200">ריצה אחת בלבד: אין שמירות ואין מחסומים. מוות, או תום 35 הדקות, מחזירים להתחלה. רק ההעדפות כאן נשמרות.</div>`;
+  }
+  panel.classList.remove('hidden'); panel.classList.add('flex'); stage.setAttribute('inert',''); $('#hud').setAttribute('inert',''); closeMobileMenu();AudioSys.duck(true);
+  if(runDeadline&&!runFrozen){ panelPausedAt=Date.now(); clearInterval(runTimerInt); }
+  if(kind==='settings'){
+    $('#pref-speed').value=String(Prefs.textSpeed);$('#pref-motion').checked=Prefs.reducedMotion;$('#pref-haptics').checked=Prefs.haptics;$('#pref-auto').checked=Prefs.autoAdvance;
+    $('#pref-speed').onchange=e=>{Prefs.textSpeed=Number(e.target.value);savePrefs();};
+    $('#pref-motion').onchange=e=>{Prefs.reducedMotion=e.target.checked;savePrefs();};
+    $('#pref-haptics').onchange=e=>{Prefs.haptics=e.target.checked;savePrefs();if(Prefs.haptics)haptic(30);};
+    $('#pref-auto').onchange=e=>{Prefs.autoAdvance=e.target.checked;savePrefs();};
+    $('#pref-relaxed').checked=Prefs.relaxedMode;
+    $('#pref-relaxed').onchange=e=>{Prefs.relaxedMode=e.target.checked;savePrefs();consequence(e.target.checked?'מצב סיפור פעיל: אין מוות עצבי ואין תום זמן.':'מצב סיפור כובה: המתח חזר.',e.target.checked?'text-emerald-300':'text-amber-300');};
+    $('#pref-music').oninput=e=>{Prefs.musicVolume=Number(e.target.value);$('#music-val').textContent=Prefs.musicVolume+'%';savePrefs();AudioSys.setVolumes();};
+    $('#pref-sfx').oninput=e=>{Prefs.sfxVolume=Number(e.target.value);$('#sfx-val').textContent=Prefs.sfxVolume+'%';savePrefs();AudioSys.setVolumes();};
+  }
+  setTimeout(()=>$('#panel-close').focus(),0);
+}
+function closeInfoPanel(){const p=$('#info-panel');p.classList.add('hidden');p.classList.remove('flex');stage.removeAttribute('inert');$('#hud').removeAttribute('inert');AudioSys.duck(false);lastPanelFocus?.focus?.();
+  if(panelPausedAt&&runDeadline&&!runFrozen){ runDeadline+=Date.now()-panelPausedAt; panelPausedAt=null; runTimerInt=setInterval(tickRunTimer,500); tickRunTimer(); }}
+$('#journal-btn').onclick=e=>{e.stopPropagation();showInfoPanel('journal');};
+$('#history-btn').onclick=e=>{e.stopPropagation();showInfoPanel('history');};
+$('#settings-btn').onclick=e=>{e.stopPropagation();showInfoPanel('settings');};
+$('#panel-close').onclick=e=>{e.stopPropagation();closeInfoPanel();};
+$('#info-panel').onclick=e=>{if(e.target===$('#info-panel'))closeInfoPanel();};
+$('#info-panel').onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();closeInfoPanel();return;}
+  if(e.key!=='Tab')return;
+  const f=[...$('#info-panel').querySelectorAll('button,select,input,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);
+  if(!f.length)return;const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+};
+function syncAudioButtons(){
+  const on=AudioSys.isOn();
+  $('#mute').innerHTML=on?'🔊 <span>שמע</span>':'🔇 <span>מושתק</span>';$('#mute').setAttribute('aria-pressed',String(!on));
+  $('#mobile-mute').textContent=on?'🔊 שמע':'🔇 מושתק';
+}
+function toggleAudio(e){e?.stopPropagation();AudioSys.toggle();syncAudioButtons();}
+function closeMobileMenu(){const m=$('#hud-mobile-menu');if(!m)return;m.classList.remove('open');$('#hud-menu-btn')?.setAttribute('aria-expanded','false');}
+function toggleMobileMenu(e){e?.stopPropagation();const m=$('#hud-mobile-menu'),open=m.classList.toggle('open');$('#hud-menu-btn').setAttribute('aria-expanded',String(open));}
+$('#mute').onclick=toggleAudio;$('#mobile-mute').onclick=toggleAudio;
+$('#rest-btn').onclick=e=>{e.stopPropagation();doRest();};
+$('#mobile-rest').onclick=e=>{e.stopPropagation();doRest();closeMobileMenu();};
+$('#hud-menu-btn').onclick=toggleMobileMenu;
+$('#mobile-journal').onclick=e=>{e.stopPropagation();showInfoPanel('journal');};
+$('#mobile-history').onclick=e=>{e.stopPropagation();showInfoPanel('history');};
+$('#mobile-settings').onclick=e=>{e.stopPropagation();showInfoPanel('settings');};
+const corners = `<i class="corner c-tl"></i><i class="corner c-tr"></i><i class="corner c-bl"></i><i class="corner c-br"></i>`;
+
+/* ---------------- DIALOGUE ---------------- */
+async function showDialogue(node,opts={}){
+  clearStage();
+  const box = document.createElement('div');
+  box.className = 'w-full max-w-3xl fade-in';
+  const isNarr = node.who==='narrator';
+  const iceGlass = node.who==='dimitri' ? 'glass-ice' : (node.who==='liza' ? 'glass-c' : '');
+  box.innerHTML = `
+    ${isNarr ? '' : `
+    <div class="flex items-end gap-4 mb-3">
+      <div class="portrait speaking ${node.glitch?'glitch':''}">${portraitHTML(node.who)}</div>
+      <div class="heb-display text-xl ${COLORS[node.who]||'text-purple-300'} pb-2">${NAMES[node.who]||node.who}
+        ${node.tag?`<span class="text-sm opacity-60 mr-2">${node.tag}</span>`:''}</div>
+    </div>`}
+    <div class="glass ${iceGlass} frame rounded-2xl p-6 md:p-8" id="dlg">${corners}
+      <p id="dlg-text" class="text-xl md:text-2xl leading-relaxed ${isNarr?'italic text-purple-100':''} ${node.mono?'mono text-lg md:text-xl':''}"></p>
+      ${node.ghost?`<div class="ghostlog mono text-xs mt-4 pt-3 border-t border-purple-500/20 text-cyan-200/80 whitespace-pre-wrap" dir="ltr">${node.ghost}</div>`:''}
+    </div>
+    <div id="choices" class="mt-4 space-y-2"></div>
+    <div class="mt-3 text-center" id="hint"><button id="continue-btn" class="btn glass rounded-xl px-5 py-2 text-sm text-cyan-200">המשך <span class="mono opacity-60">SPACE ▸</span></button></div>
+  `;
+  stage.appendChild(box);
+  if (node.sfx) AudioSys[node.sfx]?.();
+  if (node.shake) box.classList.add('shake');
+
+  const txtEl = $('#dlg-text');
+  const textVal = typeof node.text==='function' ? node.text() : node.text;
+  if(!opts.resume) S.dialogueLog.push({who:node.who,text:textVal});
+  await new Promise(r=>{
+    let finished=false, advanced=false;
+    let readyRes; const ready=new Promise(rr=>readyRes=rr);
+    typeText(txtEl, textVal).then(()=>{ finished=true; readyRes(); if(Prefs.autoAdvance&&!node.choices)setTimeout(()=>{if(!advanced)advance();},1400); });
+    const advance = () => {
+      if(!finished){ txtEl._skip&&txtEl._skip(); finished=true; readyRes(); return; }
+      if(!node.choices && !advanced){ advanced=true; AudioSys.click(); r(); }
+    };
+    stage.onclick = advance;
+    $('#continue-btn').onclick=e=>{e.stopPropagation();advance();};
+    const choiceButtons=[];
+    document.onkeydown = e => {
+      if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); advance(); return; }
+      if(choiceButtons.length && !e.ctrlKey && !e.metaKey && !e.altKey && e.key>='1' && e.key<='9'){
+        const b=choiceButtons[+e.key-1]; if(b){ e.preventDefault(); b.click(); }
+      }
+    };
+    if(node.choices){
+      ready.then(()=>{
+        $('#hint').style.display='none';
+        const cbox=$('#choices');
+        node.choices.filter(c=>!c.cond||c.cond()).forEach((c,idx)=>{
+          const b=document.createElement('button');
+          b.type='button';
+          b.className='choice glass rounded-xl px-5 py-3.5 text-lg fade-in w-full text-right';
+          b.setAttribute('aria-label',c.label);
+          b.setAttribute('aria-keyshortcuts',String(idx+1));
+          b.style.animationDelay=(idx*.12)+'s';
+          b.innerHTML=`<span class="text-cyan-400 mono ml-3">${String(idx+1).padStart(2,'0')}</span>${c.label}`;
+          b.onclick=ev=>{ ev.stopPropagation(); if(advanced||S.dead) return; advanced=true; S.dialogueLog.push({who:'idan',text:c.label});S.choiceTrail.push({scene:S.currentScene,label:c.label}); AudioSys.click(); c.fx&&c.fx(); saveGame(); go(c.next); };
+          cbox.appendChild(b);
+          choiceButtons.push(b);
+        });
+        if(choiceButtons.length>1){
+          const kh=document.createElement('div');
+          kh.className='text-center text-xs text-purple-400/50 mt-1 select-none';
+          kh.textContent='טיפ: מקשים 1–9 לבחירה מהירה';
+          cbox.appendChild(kh);
+        }
+      });
+    }
+  });
+  if(node.next) go(node.next);
+}
+
+/* ---------------- TITLE ---------------- */
+function showTitle(){
+  clearStage(); $('#hud').classList.add('hidden'); $('#hud').classList.remove('flex','hud-on'); closeMobileMenu();
+  setLoc('','title');
+  const saved=null, endings=discoveredEndings();
+  const d=document.createElement('div');
+  d.className='text-center fade-slow max-w-2xl';
+  d.innerHTML=`
+    <div class="mono text-cyan-400/70 text-sm tracking-[.5em] mb-4" dir="ltr">TEL-ASHAN // 2087</div>
+    <h1 class="display glitch-title text-5xl md:text-8xl font-black tracking-tight neon-text mb-2" data-text="NULL/CITY" dir="ltr">NULL<span class="text-cyan-300 neon-cyan">/</span>CITY</h1>
+    <div class="heb-display text-purple-300/90 text-2xl md:text-3xl mb-8">פרק 1 — הנעלמים</div>
+    <div class="flex flex-wrap justify-center gap-3">
+      ${saved?`<button id="continue-game" class="btn glass glass-c frame rounded-2xl px-8 py-3 text-xl heb-display text-cyan-300">${corners}▶ המשך מהשמירה</button>`:''}
+      <button id="start-new" class="btn glass frame rounded-2xl px-8 py-3 text-xl heb-display ${saved?'text-purple-200':'text-cyan-300 glass-c'}">${saved?'↻ משחק חדש':'⟢ התחברות ⟣'}</button>
+      <button id="title-settings" class="btn glass rounded-2xl px-4 py-3 text-xl text-emerald-300" aria-label="הגדרות ונגישות">⚙</button>
+    </div>
+    ${saved?'<p class="mt-3 text-sm text-emerald-300/80">נמצאה שמירה אוטומטית · אפשר להמשיך בלי לאבד את המסלול</p>':''}
+    <p class="mt-8 text-purple-300/60 text-base">🎧 מומלץ עם אוזניות · פסקול סינתי מובנה<br>
+    <span class="text-sm opacity-70" dir="ltr">or queue: HOME – Resonance / Carpenter Brut / The Midnight</span></p>
+    <p class="mt-5 text-sm text-purple-400/60">ריצה אחת · ⏱ 35 דקות עד גל הניקוי · בלי שמירות — מוות או תום זמן מחזירים להתחלה</p>
+    ${endings.length?`<p class="mt-2 text-xs text-cyan-300/70">סיומים שנחשפו: ${endings.sort().join(' · ')} <span dir="ltr">(${endings.length}/6)</span></p>`:''}`;
+  stage.appendChild(d);
+  $('#start-new').onclick=()=>{clearSave();restoreState(initialState());AudioSys.start();AudioSys.click();showHud();go('ONBOARDING');};
+  $('#title-settings').onclick=()=>showInfoPanel('settings');
+}
+
+function showOnboarding(){
+  clearStage();setLoc('קישור עצבי // תדרוך','city');setObjective('הכירו את ארבע מערכות המשחק');
+  const d=document.createElement('div');d.className='w-full max-w-3xl fade-in';
+  d.innerHTML=`<div class="glass glass-c frame rounded-2xl p-5 md:p-8">${corners}
+    <div class="heb-display text-3xl text-cyan-300 mb-2">תדרוך לפני התחברות</div>
+    <p class="text-purple-100 mb-5">הקישור מגיב לבחירות שלכם. ארבעה דברים מלווים את עידן לאורך הלילה:</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-base">
+      <div class="glass rounded-xl p-4"><b class="text-emerald-300 mono">NEURO</b><p class="mt-1">פתרון שגוי פוגע בכוח החיים. באפס עידן מוקפא.</p></div>
+      <div class="glass rounded-xl p-4"><b class="text-rose-300">איכון</b><p class="mt-1">פעולות רועשות מקרבות את מרידיאן למסלול שלכם.</p></div>
+      <div class="glass rounded-xl p-4"><b class="text-purple-300">ערוצי סיוע</b><p class="mt-1">שלוש טעויות מול דמות מנתקות אותה מהקרב הסופי.</p></div>
+      <div class="glass rounded-xl p-4"><b class="text-amber-300">יומן</b><p class="mt-1">כאשר נאמר “זה חשוב, תזכור”, העובדה נשמרת לפאזלים הבאים.</p></div>
+      <div class="glass rounded-xl p-4 sm:col-span-2"><b class="text-cyan-300 mono" dir="ltr">⏱ 35:00</b><p class="mt-1">גל הניקוי של מרידיאן יגיע בעוד 35 דקות. ריצה אחת, בלי שמירות — מההתחברות ועד ההכרעה. התדרוך אינו עולה זמן; השעון יתחיל רק בלחיצה למטה.</p></div>
+    </div>
+    <div class="mt-5 text-sm text-purple-300">אפשר לפתוח בכל רגע את היומן, היסטוריית השיחות והגדרות הנגישות מה־HUD. בהגדרות (⚙) יש גם <b class="text-emerald-300">מצב סיפור</b> רגוע — בלי מוות עצבי ובלי טיימר.</div>
+    <button id="onboard-start" class="btn glass glass-c rounded-xl px-8 py-3 mt-6 text-cyan-200 text-lg w-full">הבנתי · התחברו לתל־אשן</button>
+  </div>`;stage.appendChild(d);
+  $('#onboard-start').onclick=()=>go('boot');
+}
+
+/* ============================================================
+   פאזל 1 — הסדנה (הצבע-והקלק, שילוב חפצים)
+   ============================================================ */
+const ITEMS = {
+  cable:{ n:'כבל חשמל מרופט', e:'🔌' },
+  tape:{ n:'סרט בידוד', e:'🩹' },
+  batt:{ n:'סוללת UPS (פס אחד)', e:'🔋' },
+  mug:{ n:'הספל של ליזה — "לא לגעת!!"', e:'☕' },
+  card:{ n:'כרטיס גישה ישן', e:'💳' },
+  patched:{ n:'כבל מאולתר', e:'🪢' },
+  rig:{ n:'קו מתח מאולתר', e:'⚡' },
+};
+const COMBOS = { 'cable+tape':'patched', 'batt+patched':'rig' };
+const WS_ZONES = [
+  { id:'rack', e:'🗄️', n:'ארונות שרתים', item:'cable',
+    desc:'קיר של ראקים מזמזמים. מאחורי ראק 4 משתלשל כבל חשמל מרופט, כאילו התייאש באמצע משפט.',
+    got:'שלפת את הכבל. ניצוצות. חצופים כאלה.' },
+  { id:'shelf', e:'📦', n:'מדף חלקי חילוף', item:'tape',
+    desc:'קופסאות עם תוויות: "שונות", "שונות 2", "שונות סופי V3". בפנים: גליל סרט בידוד.',
+    got:'סרט בידוד נלקח. המטבע האמיתי של תשתיות.' },
+  { id:'ups', e:'🪫', n:'ערימת UPS מתים', item:'batt',
+    desc:'בית קברות של אל-פסקים שכן הפסיקו. סוללה אחת עוד מראה פס אחד.',
+    got:'סוללה אחת, פס אחד. כמו האופטימיות של העיר.' },
+  { id:'desk', e:'🖥️', n:'השולחן של ליזה', item:'mug',
+    desc:'שישה מסכים, ארבעים ואחד פתקים, וספל שכתוב עליו "לא לגעת!!" בשלוש שפות.',
+    got:'לקחת את הספל. מפלצת שכמוך.' },
+  { id:'jacket', e:'🧥', n:'ז\'קט תחזוקה עתיק', item:'card',
+    desc:'ז\'קט שאף אחד לא דרש מהמאה הקודמת. בכיס: כרטיס משופשף — "גישת LEGACY — לא להשבית".',
+    got:'כרטיס גישה נלקח. יש לו ריח של 2041.' },
+  { id:'diag', e:'📟', n:'מסוף אבחון', special:'diag',
+    desc:'מסוף שירות עם מסך ירוק. הוא יכול לקרוא את סדר האתחול, אם מישהו יטרח להפעיל אבחון.' },
+  { id:'breaker', e:'⏻', n:'בורר הזנה', special:'breaker',
+    desc:'בורר מכני עם שלושה מצבים: GRID, OFF, UPS. כרגע הוא מחובר לרשת העירונית.' },
+  { id:'braille', e:'⠿', n:'לוח שירות מובלט', special:'braille',
+    desc:'לוח מתכת לעבודה בחושך. אותיות ברייל לצד סימוני שירות לטיניים.' },
+  { id:'panel', e:'▦', n:'לוח תחזוקה מחוק', special:'secret',
+    desc:'רוב התווית נצרבה. מסוף האבחון אולי יוכל לשחזר את שכבת הדיו התחתונה.' },
+  { id:'node', e:'⬡', n:'צומת LEGACY', special:true,
+    desc:'ארון חומרה מלפני עידן AURA. כניסת 12V ריקה, קורא הכרטיסים כבוי, ונורית GRID דולקת באדום.' },
+];
+function showWorkshop(){
+  clearStage(); setLoc('THE EXCHANGE // חדר אחורי','workshop');
+  const d=document.createElement('div');
+  d.className='w-full max-w-3xl fade-in';
+  d.innerHTML=`
+    <div class="glass glass-c frame rounded-2xl p-5 md:p-7">${corners}
+      <div class="flex items-center gap-3 mb-1">
+        <div class="portrait" style="width:52px;height:52px">${portraitHTML('liza')}</div>
+        <div>
+          <div class="heb-display text-cyan-300 text-lg">להחיות את צומת ה-LEGACY</div>
+          <div class="text-purple-200/80 text-base">ליזה: "אל תחבר מתח לפני שאתה מבין את מסלול האתחול. הדבר הזה ישן מספיק כדי לנקום. ולא לגעת בספל שלי."</div>
+        </div>
+      </div>
+      <div id="ws-msg" class="glass rounded-xl px-4 py-3 my-4 text-lg text-purple-50 min-h-[64px]">הצומת צריך אבחון, בידוד מהרשת, הזנת 12V והרשאה. החדר לא מסומן; תצטרכו להבין את הסדר.</div>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="ws-zones"></div>
+      <div class="mt-5">
+        <div class="text-sm text-amber-300/80 mb-2">מלאי — בחרו פריטים כדי לבדוק אם הם מתחברים, או השתמשו בהם על רכיב בחדר.</div>
+        <div id="ws-inv" class="flex flex-wrap gap-2 min-h-[46px]"></div>
+      </div>
+    </div>`;
+  stage.appendChild(d);
+  const msg=$('#ws-msg'), zbox=$('#ws-zones'), ibox=$('#ws-inv');
+  let sel=null;
+  const say=(t,cls='text-purple-50')=>{ msg.className=`glass rounded-xl px-4 py-3 my-4 text-lg min-h-[64px] ${cls}`; msg.textContent=t; };
+
+  WS_ZONES.forEach(z=>{
+    const el=document.createElement('button');el.type='button';
+    el.className='zone glass rounded-xl p-4 text-center'+(S.takenZones.includes(z.id)?' done':'');
+    el.setAttribute('aria-label',z.n);
+    el.innerHTML=`<div class="text-4xl mb-1">${z.e}</div><div class="heb-display text-base ${z.special?'text-cyan-300':'text-purple-200'}">${z.n}</div>
+      <div class="mono text-[11px] mt-1 ${z.special?'text-rose-400':'text-purple-400/60'}" id="zs-${z.id}" dir="ltr">${z.id==='breaker'?S.breakerMode:z.id==='node'?(S.nodePowered?'● POWERED / AUTH?':S.nodeWired?'● WIRED / NO POWER':'● OFFLINE'):z.id==='diag'&&S.wsScanned?'BOOT PATH FOUND':z.id==='braille'&&S.brailleKey?'DECODER FOUND':(z.special?'● OFFLINE':'')}</div>`;
+    el.onclick=()=>zoneClick(z,el);
+    zbox.appendChild(el);
+  });
+  if(S.trustL>=2) $('#zs-rack').textContent='(ליזה מצביעה לכאן)';
+
+  function renderInv(){
+    ibox.innerHTML='';
+    S.inv.forEach(k=>{
+      const it=ITEMS[k];
+      const el=document.createElement('button');el.type='button';
+      el.className='inv-item glass rounded-xl px-3 py-2 text-base flex items-center gap-2'+(sel===k?' sel':'');
+      el.setAttribute('aria-pressed',String(sel===k));
+      el.innerHTML=`<span class="text-xl">${it.e}</span><span>${it.n}</span>`;
+      el.onclick=ev=>{ ev.stopPropagation();
+        if(sel===k){ sel=null; renderInv(); return; }
+        if(sel){ tryCombine(sel,k); return; }
+        sel=k; renderInv(); say(`${it.e} ${it.n} — נבחר. שלבו עם פריט אחר, או השתמשו על משהו בחדר.`,'text-amber-200');
+      };
+      ibox.appendChild(el);
+    });
+    if(!S.inv.length) ibox.innerHTML='<div class="text-sm text-purple-400/50 py-2">— ריק. החדר מלא "חלקי חילוף". לכאורה. —</div>';
+  }
+  function tryCombine(a,b){
+    const result=COMBOS[a+'+'+b]||COMBOS[b+'+'+a];
+    if(result){
+      S.inv=S.inv.filter(x=>x!==a&&x!==b); S.inv.push(result); sel=null;
+      AudioSys.combine(); renderInv();
+      saveGame();
+      say(`✚ יצרתם: ${ITEMS[result].e} ${ITEMS[result].n}!`,'text-emerald-300');
+      if(result==='rig') say('⚡ קו מתח מאולתר מוכן. סרט הבידוד הזה עובד קשה יותר מרוב הקבלנים בעיר. השתמשו בו על צומת ה-LEGACY.','text-emerald-300');
+    } else {
+      AudioSys.bad(); neuroHit(8,'שילוב רכיבים שגוי החזיר מתח לממשק'); allyMistake('liza','השילוב הזה לא שייך למסלול האתחול'); sel=null; renderInv();
+      const jokes=[
+        'שני אלה לא רוצים להיות חברים.',
+        'ליזה, בלי להרים את הראש: "אם זה עושה ניצוץ — אתה מסביר את זה למערכת כיבוי האש."',
+        'אתה מצמיד את שני הפריטים בתקווה. הפיזיקה מסרבת בנימוס.',
+        (a==='mug'||b==='mug')?'ליזה, מאוד מרימה את הראש: "שים. את הספל. במקום."':'שום דבר לא קורה. הצומת שופט אותך בשקט.',
+      ];
+      say('✗ '+jokes[Math.floor(Math.random()*jokes.length)],'text-rose-300');
+    }
+  }
+  function zoneClick(z,el){
+    if(z.id==='diag'){
+      S.wsScanned=true; AudioSys.good(); el.classList.add('done');
+      $('#zs-diag').textContent='BOOT PATH FOUND';
+      say('אבחון: "נתק GRID לפני חיבור מקור חיצוני. חבר 12V מבודד כשהבורר על OFF. רק אז העבר ל-UPS ואמת בכרטיס LEGACY." זה חשוב, תזכור את הסדר.','text-cyan-100');
+      remember('ws_boot_order'); return;
+    }
+    if(z.id==='breaker'){
+      const modes=['GRID','OFF','UPS'];
+      S.breakerMode=modes[(modes.indexOf(S.breakerMode)+1)%modes.length];
+      $('#zs-breaker').textContent=S.breakerMode; AudioSys.click();
+      if(S.breakerMode==='UPS' && S.nodeWired){
+        S.nodePowered=true; $('#zs-node').textContent='● POWERED / AUTH?';
+        $('#zs-node').className='mono text-[11px] mt-1 text-amber-300';
+        say('הצומת מקבל 12V מה-UPS. מאווררים עתיקים מתעוררים וקורא הכרטיסים מהבהב: AUTH REQUIRED.','text-emerald-300');
+      } else if(S.breakerMode==='UPS'){
+        AudioSys.bad(); bumpTrace(5); neuroHit(10,'הממסר החזיר פולס ריק'); allyMistake('liza','המסוף רשם ניסיון הזנה שגוי'); say('UPS נבחר בלי מקור מחובר. הממסר מקיש באכזבה. (+5% איכון)','text-rose-300');
+      } else if(S.breakerMode==='GRID' && S.nodeWired){
+        S.nodePowered=false; AudioSys.bad(); bumpTrace(10); neuroHit(14,'מתח GRID פגע בקישור העצבי'); allyMistake('liza','עוד קפיצת מתח תחשוף את החדר'); say('הזנת GRID פוגעת בקו המאולתר. ניתקת בזמן, אבל כלב השמירה שמע את הקפיצה. (+10% איכון)','text-rose-300');
+      } else { if(S.breakerMode!=='UPS') S.nodePowered=false; say(`בורר ההזנה הועבר ל-${S.breakerMode}.`,'text-purple-100'); }
+      saveGame();return;
+    }
+    if(z.id==='braille'){
+      S.brailleKey=true; AudioSys.good(); el.classList.add('done'); $('#zs-braille').textContent='DECODER FOUND';
+      say('לוח השירות מציג אלפבית ברייל אנגלי מלא ומספור תקני: 1-2-3 בעמודה השמאלית, 4-5-6 בימנית. ליזה: "זה חשוב, תזכור את זה. אל תנחש צורה — קרא את הנקודות."','text-cyan-100');
+      remember('braille_decoder');
+      return;
+    }
+    if(z.id==='panel'){
+      if(!S.wsScanned){say('הדיו מחוק מדי לעין. מסוף האבחון עשוי לחשוף שכבה ישנה יותר.','text-purple-200');return;}
+      const fresh=findVillainTrace('trace_workshop','חתימת שירות זרה נמצאה מתחת לתווית: TRANSIT-NULL // T.N.');
+      if(fresh){remember('transition_pattern');say('שכבת הדיו המשוחזרת מציגה: "SERVICE BY TRANSIT-NULL // checksum TN-071". ליזה משתתקת: "אין ספק כזה ברשומות שלנו."','text-fuchsia-200');}
+      else say('החתימה הזרה עדיין שם: TRANSIT-NULL // TN-071.','text-fuchsia-200');
+      el.classList.add('done');return;
+    }
+    if(z.special){ nodeClick(el); return; }
+    if(sel){
+      if(sel==='mug'&&z.id==='desk'){
+        S.inv=S.inv.filter(x=>x!=='mug'); S.trustL++; consequence('כיבדת את פרוטוקול הספל. ליזה מרוצה.'); AudioSys.good();saveGame();
+        say('החזרת את הספל. ליזה: "חכם. תזכה לחיות." (+כבוד)','text-emerald-300');
+      } else { AudioSys.bad(); neuroHit(6,'המסוף דחה שימוש לא תקין'); allyMistake('liza','אתה משתמש בחלק הנכון במקום הלא נכון'); say('זה לא עוזר כאן. הצומת הוא זה שצריך עזרה.','text-rose-300'); }
+      sel=null; renderInv(); return;
+    }
+    if(z.item && !S.takenZones.includes(z.id)){
+      S.takenZones.push(z.id); S.inv.push(z.item); AudioSys.pickup(); renderInv();saveGame();
+      say(`${ITEMS[z.item].e} ${z.got}`,'text-cyan-100');
+      if(z.item==='mug') consequence('נגעת בספל. ליזה שמה לב.', 'text-rose-300');
+      el.classList.add('done');
+    } else say(z.desc,'text-purple-100');
+  }
+  function nodeClick(el){
+    const st=$('#zs-node');
+    if(sel==='rig' && !S.nodeWired){
+      if(!S.wsScanned){ AudioSys.bad(); neuroHit(8,'חיבור ללא אבחון הפעיל נעילת הגנה'); allyMistake('liza','אמרתי אבחון לפני חשמל'); sel=null; renderInv(); say('ליזה עוצרת אותך באוזנייה: "לא מחברים מתח לעתיקה לפני אבחון. אני אוהבת אש רק במטאפורות."','text-rose-300'); return; }
+      if(S.breakerMode!=='OFF'){ AudioSys.bad(); bumpTrace(5); neuroHit(12,'קשת חשמלית חדרה לממשק'); allyMistake('liza','חייבים לבודד את GRID לפני החיבור'); sel=null; renderInv(); say('המחבר מקשת מול קו חי. צריך לבודד את הצומת מהרשת לפני שמחברים מקור חיצוני. (+5% איכון)','text-rose-300'); return; }
+      S.nodeWired=true; S.inv=S.inv.filter(x=>x!=='rig'); sel=null; renderInv();
+      saveGame();
+      AudioSys.good(); el.classList.add('target');
+      st.textContent='● WIRED / NO POWER'; st.className='mono text-[11px] mt-1 text-cyan-300';
+      say('הקו המאולתר מחובר בבטחה. עכשיו צריך לנתב את ההזנה אליו דרך הבורר.','text-emerald-300'); return;
+    }
+    if(sel==='card'){
+      if(!S.nodePowered){ AudioSys.bad(); neuroHit(6,'קורא מת החזיר אימות עצבי פגום'); allyMistake('liza','כרטיס לא מעיר קורא בלי מתח'); sel=null; renderInv(); say('אתה מנופף בכרטיס מול קורא מת. טקסי מאוד. קודם חשמל.','text-rose-300'); return; }
+      if(S.wsDone) return;
+      AudioSys.combine(); el.classList.remove('target'); el.classList.add('done');
+      st.textContent='● CONSOLE LOCKED'; st.className='mono text-[11px] mt-1 text-amber-300';
+      say('✓ הכרטיס מתקבל, אבל המסוף מציג ארבעה תאי ברייל. ליזה: "אמרתי שהדבר הזה ישן. הוא אפילו מאובטח במישוש."','text-emerald-300');
+      setTimeout(()=>go('BRAILLE'),1600); return;
+    }
+    if(sel){ AudioSys.bad(); neuroHit(6,'הצומת דחה רכיב לא מתאים'); allyMistake('liza','זה לא הרכיב שהצומת מבקש'); say(`הצומת מרחרח את ה${ITEMS[sel].n} ולא מתרשם.`,'text-rose-300'); sel=null; renderInv(); return; }
+    say(S.nodePowered ? 'מחובר לחשמל ומחכה להרשאת LEGACY.' : S.nodeWired ? 'הכבל מחובר אבל אין מתח. מסלול האתחול הזכיר בורר הזנה.' : WS_ZONES.find(z=>z.id==='node').desc,'text-purple-100');
+  }
+  renderInv();
+}
+
+const BRAILLE_DOTS={
+  A:'1',B:'12',C:'14',D:'145',E:'15',F:'124',G:'1245',H:'125',I:'24',J:'245',K:'13',L:'123',M:'134',
+  N:'1345',O:'135',P:'1234',Q:'12345',R:'1235',S:'234',T:'2345',U:'136',V:'1236',W:'2456',X:'1346',Y:'13456',Z:'1356'
+};
+function braillePattern(letter,reveal=false){
+  const dots=BRAILLE_DOTS[letter], order=[1,4,2,5,3,6];
+  const label=reveal?`${letter}, נקודות ${dots.split('').join('-')}`:`תא ברייל, נקודות ${dots.split('').join('-')}`;
+  return `<div class="braille-pattern" role="img" aria-label="${label}">${order.map(n=>`<i class="braille-dot ${dots.includes(String(n))?'on':''}"></i>`).join('')}</div>`;
+}
+function showBrailleConsole(){
+  clearStage(); setLoc('THE EXCHANGE // מסוף LEGACY','node');
+  const target=[...'WHERE']; const letters=['W','H','E','R','A','D','I','N','O','S','T','U']; let entry=[];
+  const d=document.createElement('div'); d.className='w-full max-w-3xl fade-in';
+  d.innerHTML=`<div class="glass glass-c frame rounded-2xl p-5 md:p-8">${corners}
+    <div class="heb-display text-cyan-300 text-xl mb-2">אימות ברייל // LEGACY CONSOLE</div>
+    <p class="text-lg text-purple-100 mb-2">המסוף דורש מילת סיסמה בת חמש אותיות. ליזה כבר אמרה אותה כשסימנה את ההבדל בין תקלה לפעולה מכוונת:</p>
+    <p class="glass rounded-xl px-4 py-3 text-amber-200 mb-4">“זה לא באג. זו שאילתה חתומה עם <b>_____</b>.”</p>
+    <div class="flex justify-center gap-2 my-5" dir="ltr">${target.map(L=>`<div class="braille-cell glass rounded-xl p-2 text-center">${braillePattern(L)}<div class="braille-dots">${BRAILLE_DOTS[L].split('').join('-')}</div></div>`).join('')}</div>
+    ${S.brailleKey?`<details class="glass rounded-xl px-4 py-3 text-sm text-cyan-100 mb-4"><summary class="btn cursor-pointer text-cyan-300">פתיחת לוח הפענוח המובלט A–Z</summary><p class="mt-2 mb-3 text-purple-200">מספור תקני: 1–2–3 בעמודה השמאלית, 4–5–6 בעמודה הימנית.</p><div class="braille-ref">${Object.keys(BRAILLE_DOTS).map(L=>`<div class="braille-ref-item glass rounded-lg"><b>${L}</b>${braillePattern(L,true)}<small class="mono text-purple-300">${BRAILLE_DOTS[L]}</small></div>`).join('')}</div></details>`:'<div class="glass rounded-xl px-4 py-3 text-sm text-rose-200 mb-4">לוח הפענוח המלא עדיין בחדר האחורי. אפשר לקרוא ברייל בלי הלוח, או לחזור לאסוף אותו.</div>'}
+    <div class="flex gap-2 justify-center mb-4" id="br-slots" dir="ltr">${target.map(()=>'<div class="slot"></div>').join('')}</div>
+    <div class="grid grid-cols-4 md:grid-cols-6 gap-2" id="br-letters" dir="ltr"></div>
+    <div class="flex flex-wrap justify-center gap-3 mt-4"><button id="br-clear" class="btn glass rounded-xl px-5 py-2">⌫ ניקוי</button><button id="br-seam" class="btn glass rounded-xl px-4 py-2 text-sm text-purple-400">⌁ תפר מתכת</button>${S.brailleKey?'':'<button id="br-back" class="btn glass rounded-xl px-5 py-2">חזרה לחדר</button>'}</div>
+    <p id="br-msg" class="text-center min-h-[48px] mt-4"></p>
+  </div>`; stage.appendChild(d);
+  const slots=[...d.querySelectorAll('.slot')];
+  const clear=()=>{entry=[];slots.forEach(s=>{s.textContent='';s.classList.remove('filled');});$('#br-msg').textContent='';};
+  letters.forEach(L=>{const b=document.createElement('button');b.type='button';b.className='sigil text-xl';b.textContent=L;b.setAttribute('aria-label','האות '+L);b.onclick=ev=>{ev.stopPropagation();if(entry.length>=target.length)return;entry.push(L);slots[entry.length-1].textContent=L;slots[entry.length-1].classList.add('filled');AudioSys.blip();if(entry.length===target.length)check();};$('#br-letters').appendChild(b);});
+  $('#br-clear').onclick=ev=>{ev.stopPropagation();clear();}; if($('#br-back')) $('#br-back').onclick=ev=>{ev.stopPropagation();go('WORKSHOP');};
+  $('#br-seam').onclick=ev=>{ev.stopPropagation();if(findSecret('braille_seam','מתחת ללוח נמצא תא ברייל נוסף: הנקודות 2-3-4, האות S.')){$('#br-msg').className='text-center min-h-[48px] mt-4 text-fuchsia-300';$('#br-msg').textContent='בתפר מסתתר תא שירות נוסף: S. מישהו סימן את תחילת המילה SIGNATURE.';}else{$('#br-msg').textContent='התא הנסתר כבר תועד ביומן הסודות.';}};
+  function check(){
+    if(entry.join('')===target.join('')){AudioSys.good();puzzleWin();S.wsDone=true;saveGame();$('#br-msg').className='text-center min-h-[48px] mt-4 text-emerald-300';$('#br-msg').textContent='✓ WHERE — המילה מהשיחה והנקודות תואמות. המסוף פותח את פרוטוקול הסיגילים.';setTimeout(()=>go('ws_done'),1400);}
+    else {AudioSys.bad();puzzleFail();bumpTrace(5);neuroHit(18,'פענוח ברייל שגוי צרב את עצב הראייה');allyMistake('liza','קראת את תבנית הנקודות לא נכון');$('#br-msg').className='text-center min-h-[48px] mt-4 text-rose-300';$('#br-msg').textContent='המסוף דוחה את המילה. בדוק את כיוון העמודות, את מספור הנקודות ואת המשפט של ליזה. (+5% איכון)';setTimeout(clear,1200);}
+  }
+}
+
+/* ============================================================
+   פאזל 2 — פריצת הסיגילים (צבעים + סמלים)
+   ============================================================ */
+const SIGILS = [
+  {s:'▲',c:'#22d3ee'},{s:'●',c:'#a855f7'},{s:'■',c:'#f472b6'},{s:'◆',c:'#f59e0b'},
+  {s:'✦',c:'#4ade80'},{s:'⬢',c:'#f43f5e'},{s:'✚',c:'#60a5fa'},{s:'❖',c:'#e879f9'},
+  {s:'◉',c:'#2dd4bf'},{s:'▼',c:'#fb7185'},{s:'✕',c:'#facc15'},{s:'☰',c:'#c084fc'},
+];
+function showHack(){
+  clearStage(); setLoc('THE EXCHANGE // צומת LEGACY','node');
+  const guided = S.trustL>=3;
+  const d=document.createElement('div');
+  d.className='w-full max-w-2xl fade-in';
+  d.innerHTML=`
+    <div class="glass glass-c frame rounded-2xl p-6 md:p-8">${corners}
+      <div class="flex justify-between items-center mb-1">
+        <div class="heb-display text-cyan-300 text-xl">⬡ עקיפת מנעול הסיגילים</div>
+        <div class="mono text-xs text-purple-300" dir="ltr">ROUND <span id="rnd">1</span>/3</div>
+      </div>
+      <p class="text-base md:text-lg text-purple-100 mb-1" id="hackmsg">המנעול מדבר בגליפים. צפו ברצף — וחזרו עליו. אל תעירו את כלב השמירה.</p>
+      <p class="text-sm ${guided?'text-emerald-300':'text-purple-400/50'} mb-4">${guided?'◈ ליזה מכוונת אותך — טעויות מושכות פחות איכון.':'ליזה מכבה שלוש שריפות אחרות. אתה לבד על זה.'}</p>
+      <div class="flex gap-2 justify-center mb-4 min-h-[38px]" id="seqstrip" dir="ltr"></div>
+      <div class="grid grid-cols-4 gap-2 md:gap-3 mb-5" id="grid" dir="ltr"></div>
+      <div class="flex flex-wrap justify-center gap-2 mb-4"><button id="replay-seq" class="btn glass rounded-xl px-5 py-2 text-sm text-cyan-300">↻ השמעת הרצף שוב (+5% איכון)</button><button id="hack-offset" class="btn glass rounded-xl px-4 py-2 text-xs text-purple-400 mono" dir="ltr">OFFSET 00:00:07</button></div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-rose-300">איכון</span>
+        <div class="meter flex-1"><div id="tracebar" class="bg-gradient-to-r from-rose-500 to-fuchsia-500" style="width:${S.trace}%"></div></div>
+        <span class="mono text-xs text-rose-300" id="tracepct" dir="ltr">${S.trace}%</span>
+      </div>
+    </div>`;
+  stage.appendChild(d);
+  const grid=$('#grid'), msg=$('#hackmsg'), strip=$('#seqstrip'), cells=[];
+  SIGILS.forEach(g=>{
+    const c=document.createElement('button');c.type='button';
+    c.className='sigil'; c.textContent=g.s; c.style.color=g.c; c.style.textShadow=`0 0 10px ${g.c}55`;
+    c.setAttribute('aria-label','סיגיל '+g.s);
+    grid.appendChild(c); cells.push(c);
+  });
+  let round=1, seq=[], input=0, locked=true;
+  const cost = guided?12:18;
+  const drawTrace=()=>{ $('#tracebar').style.width=S.trace+'%'; $('#tracepct').textContent=S.trace+'%'; updTrace(); };
+  const flash=(i,ms=420)=>new Promise(r=>{
+    const g=SIGILS[i];
+    cells[i].classList.add('lit'); cells[i].style.boxShadow=`0 0 26px ${g.c}`; cells[i].style.borderColor=g.c;
+    AudioSys.blip();
+    setTimeout(()=>{ cells[i].classList.remove('lit'); cells[i].style.boxShadow=''; cells[i].style.borderColor=''; setTimeout(r,130); },ms);
+  });
+  const stripDot=(g,ok)=>{ const s=document.createElement('div');
+    s.className='pop rounded-lg px-2 py-1 text-xl'; s.style.color=ok?g.c:'#f43f5e'; s.textContent=ok?g.s:'✕';
+    s.style.textShadow=`0 0 8px ${ok?g.c:'#f43f5e'}`; strip.appendChild(s); };
+  async function playSeq(regenerate=true){
+    locked=true; strip.innerHTML=''; msg.textContent='▶ קורא את רצף הגליפים…';
+    const len=2+round;
+    if(regenerate){ seq=[]; while(seq.length<len){ const n=Math.floor(Math.random()*12); if(seq[seq.length-1]!==n) seq.push(n); } }
+    await new Promise(r=>setTimeout(r,650));
+    for(const i of seq) await flash(i);
+    input=0; locked=false;
+    msg.textContent=`◀ תורכם — חזרו על ${len} גליפים.`;
+  }
+  cells.forEach((c,i)=>c.onclick=async()=>{
+    if(locked) return;
+    if(i===seq[input]){
+      c.classList.add('good'); AudioSys.click(); stripDot(SIGILS[i],true);
+      setTimeout(()=>c.classList.remove('good'),300);
+      if(++input>=seq.length){
+        locked=true; AudioSys.good();
+        if(round>=3){
+          S.hacked=true; S.trustL++; puzzleWin();
+          msg.textContent='✓ המנעול נפתח — נתיב אסימונים הוקם';
+          consequence('פריצה נקייה. ליזה מתרשמת.');
+          setTimeout(()=>go('hack_win'),1000);
+        } else {
+          round++; $('#rnd').textContent=round;
+          msg.textContent='✓ מקטע אושר. המנעול מעמיק…';
+          setTimeout(playSeq,950);
+        }
+      }
+    } else {
+      c.classList.add('bad'); AudioSys.bad(); puzzleFail(); stripDot(SIGILS[i],false);
+      neuroHit(14,'גליף שגוי החזיר רצף עצבי הפוך');
+      allyMistake('liza','כלב השמירה שמע גליף שגוי');
+      d.firstElementChild.classList.add('shake');
+      setTimeout(()=>{c.classList.remove('bad'); d.firstElementChild.classList.remove('shake');},450);
+      S.trace=Math.min(100,S.trace+cost); drawTrace();
+      if(S.trace>=100){ locked=true; AudioSys.alarm(); msg.textContent='✗ כלב השמירה התעורר — החיבור נותק';
+        consequence('לכלב השמירה יש את הריח שלך.', 'text-rose-300');
+        setTimeout(()=>go('hack_fail'),1100); }
+      else { msg.textContent='✗ גליף שגוי — כלב השמירה זז בשנתו. הרצף מתנגן שוב…'; locked=true; setTimeout(playSeq,950); }
+    }
+  });
+  $('#replay-seq').onclick=ev=>{ev.stopPropagation();if(locked||S.dead)return;S.sigilReplays++;bumpTrace(5);consequence('רצף הסיגילים הושמע שוב. כלב השמירה זז מעט.','text-amber-300');playSeq(false);};
+  $('#hack-offset').onclick=ev=>{ev.stopPropagation();if(findSecret('sigil_offset','הסיגילים מתחילים שבע שניות לפני בקשת האימות — מישהו הכין את האתגר מראש.')){msg.textContent='OFFSET 00:00:07: רצף ההגנה נטען לפני שהתחברת. מישהו ציפה למסלול הזה.';}else msg.textContent='היסט הזמן כבר תועד.';};
+  playSeq();
+}
+
+/* ============================================================
+   מבחני הזיכרון של דימיטרי — רק עובדות שנאמרו קודם בשיחה.
+   ============================================================ */
+const MEMORY_TESTS = {
+  r1:{
+    title:'בדיקת הקשבה // גישה למראת הביקורת',
+    intro:'"בלי חידות. אני רוצה לדעת שהקשבת לאנשים שסיכנו את עצמם כדי להביא אותך לכאן."',
+    next:'r1_ok',
+    journal:['liza_suspended','liza_signed_where'],
+    questions:[
+      {q:'ליזה אמרה שהנפגעים לא נבחרו באקראי. איזו קבוצה נמחקה?',
+       a:['כל מי שהיה מחובר בזמן ההשקה','בדיוק בעלי הרישיונות המושהים','רק עובדי מרידיאן'], ok:1,
+       why:'נכון. טבלת המושהים הייתה חניון בטוח, ומישהו הפך אותה לרשימת מטרות.'},
+      {q:'מה הפך את האירוע מתקלת השקה לפעולה מכוונת?',
+       a:['הפקודה הייתה חתומה וה-WHERE כיוון לקבוצה מוגדרת','השרתים התחממו מהר מדי','עמוד הסטטוס כתב "עומס זמני"'], ok:0,
+       why:'בדיוק. חתימה, תנאי ממוקד וקורבנות מוגדרים. לא כאוס — פעולה.'},
+      {q:'איזה פרט בחותמת הזמן הוכיח שהתוכנית קדמה להשקה?',
+       a:['הפקודה נכתבה 21 יום לפני ההשקה','הפקודה נכתבה שבע דקות אחרי ההשקה','חותמת הזמן נמחקה לחלוטין'], ok:0,
+       why:'נכון. עשרים ואחד יום מראש. תאונה לא נחתמת לפני שהמערכת קיימת.'},
+    ]
+  },
+  r2:{
+    title:'בדיקת זיכרון // גישה לצומת MIRROR-0',
+    intro:'"שלוש עובדות. אריאל סימן לך כל אחת מהן. תחבר אותן, והדלת תיפתח."',
+    next:'r2_ok',
+    journal:['ariel_safe_mode','ariel_editors','identities_copied','command_padding','ariel_contradiction'],
+    questions:[
+      {q:'מה שונה בפקודת המצב-הבטוח שעליה אריאל חתם?',
+       a:['נוספה רשימת ספקים','הסגר הוחלף במחיקה, אבל החתימה והזמן נשמרו','נמחקה חותמת הזמן בלבד'], ok:1,
+       why:'נכון. זיוף יעיל שמר כמעט את כל האמת ושינה את הפועל היחיד שהרג.'},
+      {q:'מי היה ברשימת בעלי הרשאת העריכה ברמת הנהלה?',
+       a:['אריאל, ה-CTO ויועץ המעבר האלמוני','ליזה, דימיטרי ומוקד-7','הדירקטוריון כולו והספק'], ok:0,
+       why:'נכון. שלושה נתיבים למפתח; אחד מהם שייך לאדם שאיש מעולם לא פגש.'},
+      {q:'מה קרה לזהויות לפני שנמחקו?',
+       a:['הן הוצפנו במקום','הן הועברו למשטרה','הן הועתקו החוצה כפרופילים מלאים'], ok:2,
+       why:'נכון. המחיקה הסתירה גניבה. מישהו לא רק מחק עיר — הוא ניסה לשכפל אותה.'},
+      {q:'חבר את שלוש העובדות: שינוי הפועל בפקודה, מפתח הנהלה והעתקה מוקדמת. מה הייתה מטרת המבצע?',
+       a:['לבדוק עומס על שרתי AURA','לגנוב פרופילים שלמים ולהסתיר את הגניבה כמחיקה','להגן על האזרחים מפני הספק'], ok:1,
+       why:'בדיוק. המחיקה לא הייתה המוצר — היא הייתה מסך העשן של ההעתקה.'},
+    ]
+  }
+};
+function showMemoryTest(key){
+  const T=MEMORY_TESTS[key];
+  clearStage(); setLoc('BLACK ICE // בדיקת זיכרון','archive'); AudioSys.ice();
+  let qi=0, misses=0, locked=false;
+  const d=document.createElement('div'); d.className='w-full max-w-2xl fade-in';
+  d.innerHTML=`
+    <div class="flex items-end gap-4 mb-3">
+      <div class="portrait speaking" style="border-color:#60a5fa;box-shadow:0 0 34px rgba(96,165,250,.5)">${portraitHTML('dimitri')}</div>
+      <div class="heb-display text-xl text-blue-300 pb-2">דימיטרי <span class="text-sm opacity-60">// MEMORY CHECK</span></div>
+    </div>
+    <div class="glass glass-ice frame rounded-2xl p-6 md:p-8">${corners}
+      <div class="flex items-start justify-between gap-3 mb-2"><div class="heb-display text-blue-200 text-lg">⌬ ${T.title}</div>
+        <button id="mq-journal" class="btn glass rounded-lg px-3 py-1 text-sm text-amber-300 shrink-0">◫ פתיחת היומן</button></div>
+      <p class="text-lg text-blue-50 mb-5">${T.intro}</p>
+      <div class="mono text-xs text-blue-300/70 mb-2" dir="ltr">QUESTION <span id="mq-n">1</span> / ${T.questions.length}</div>
+      <p id="mq-q" class="text-xl md:text-2xl leading-relaxed text-blue-50 mb-4"></p>
+      <div id="mq-choices" class="space-y-2"></div>
+      <p id="mq-msg" class="mt-4 text-base min-h-[52px] text-blue-200/70"></p>
+    </div>`;
+  stage.appendChild(d);
+  $('#mq-journal').onclick=ev=>{ev.stopPropagation();showInfoPanel('journal',T.journal);};
+  const render=()=>{
+    locked=false; const Q=T.questions[qi]; $('#mq-n').textContent=qi+1; $('#mq-q').textContent=Q.q; $('#mq-msg').textContent='';
+    const box=$('#mq-choices'); box.innerHTML='';
+    Q.a.forEach((label,i)=>{
+      const b=document.createElement('button'); b.className='choice glass rounded-xl px-5 py-3.5 text-lg w-full text-right';
+      b.innerHTML=`<span class="text-blue-400 mono ml-2">◄</span>${label}`;
+      b.onclick=ev=>{ ev.stopPropagation(); if(locked)return; locked=true;
+        if(i===Q.ok){
+          AudioSys.good(); puzzleWin(); b.classList.add('border-emerald-400'); $('#mq-msg').className='mt-4 text-base min-h-[52px] text-emerald-300'; $('#mq-msg').textContent='✓ '+Q.why;
+          setTimeout(()=>{ qi++; if(qi>=T.questions.length){ if(misses===0){S.trustA++;consequence('דימיטרי: הקשבת בלי טעות אחת. האמון עולה.','text-emerald-300');} go(T.next); } else render(); },1200);
+        } else {
+          misses++; S.memoryMisses++; puzzleFail(); bumpTrace(3); neuroHit(16,'דימיטרי דחה זיכרון כוזב'); allyMistake('dimitri','זו לא העובדה שנאמרה'); AudioSys.bad(); locked=false;
+          $('#mq-msg').className='mt-4 text-base min-h-[52px] text-rose-300';
+          $('#mq-msg').textContent='לא. זו לא הייתה העובדה שנאמרה. פתח את היומן (◫), חזור לשיחה, ונסה שוב. (+3% איכון)';
+        }
+      };
+      box.appendChild(b);
+    });
+  };
+  render();
+}
+
+/* ============================================================
+   חקירה — קבצי ראיות (בכל קובץ מוחבא רסיס חותם)
+   ============================================================ */
+const CODE = ['▲','◆','●','✦'];
+const CODE_COLORS = {'▲':'#22d3ee','◆':'#f59e0b','●':'#a855f7','✦':'#4ade80','■':'#f472b6','⬢':'#f43f5e','✚':'#60a5fa','❖':'#e879f9'};
+const FILES = {
+  purge:{ icon:'📄', name:'01_purge_order.log', frag:0, body:
+`> בוצע: 06:19:04
+  UPDATE citizens SET status='NULL'
+  WHERE status='SUSPENDED';
+  שורות שהושפעו: 40,412
+
+> נחתם: מפתח //ARCH-01 ("הארכיטקט")
+> חותמת זמן של החתימה: 21 יום לפני ההשקה.
+
+מישהו כתב את זה לפני ש-AURA בכלל עלתה לאוויר.
+זו לא הייתה קריסה. זה היה לוח זמנים.
+
+[AUDIT-01 // מילת אימות: תזמון // חותם: ▲ CYAN]` },
+  memo:{ icon:'✉️', name:'02_vendor_memo.eml', frag:1, body:
+`מאת: אומני-עתיד בע"מ
+אל: דירקטוריון מרידיאן (פרטי)
+נושא: שחזור-זהות-כשירות™
+
+"כל אזרח מאופס הוא הזדמנות אונבורדינג.
+חבילת שחזור: 249₪ לחודש לזהות.
+40,000 מאופסים × 12 חודשים = שנה מצוינת.
+
+נ.ב — תשאירו את דרישת ה-CRM מחוץ למכרז,
+אחרת המחיר משתלש." 😉
+
+הם תכננו למכור לאנשים את עצמם. בחזרה.
+
+[AUDIT-02 // מילת אימות: רווח // חותם: ◆ AMBER]` },
+  ciso:{ icon:'🛡️', name:'03_ciso_risknote.pdf', frag:2, body:
+`הערכת סיכונים — סיווג: "נקרא ולא טופל"
+"תיקון 13 מחייב הסכמי עיבוד מידע חתומים
+לפני כל העברת זהויות. אין לנו אף אחד.
+אם נשיק — אנחנו חשופים.
+
+וגם: טבלת הרישיונות המושהים היא אקדח טעון.
+מי שמחזיק בהרשאות מחיקה עליה — מחזיק בעיר."
+
+— הוגש לפני 6 שבועות. אישורי קריאה: 0.
+
+[AUDIT-03 // מילת אימות: סיכון // חותם: ● VIOLET]` },
+  moked:{ icon:'🤖', name:'04_moked7_decom.log', frag:3, body:
+`פקודת השבתה — בוט תמיכה "מוקד-7"
+סטטוס: DELETE ... נדרס ← ARCHIVE (אחסון קר)
+נדרס על ידי: מפתח //ARCH-01
+פתק מצורף, טקסט חופשי:
+
+"אל תמחקו אותו. בוטים זוכרים כל פנייה
+שנפתחה אי פעם. יום אחד נצטרך עד."
+
+מישהו הציל את הבוט בכוונה. לפני שנתיים.
+
+[AUDIT-04 // מילת אימות: עד // חותם: ✦ GREEN]` },
+};
+function showInvestigation(){
+  clearStage(); setLoc('MIRROR-AUDIT // מראת ביקורת','archive');
+  const d=document.createElement('div');
+  d.className='w-full max-w-3xl fade-in';
+  d.innerHTML=`
+    <div class="glass frame rounded-2xl p-6 md:p-8">${corners}
+      <div class="heb-display text-purple-300 text-xl mb-1">⛁ MIRROR-AUDIT — מראת הביקורת הבלתי-ניתנת לשכתוב</div>
+      <p class="text-base md:text-lg text-purple-100 mb-1">זה שרת תאימות ישן ששומר עותק חתום של כל פעולה מנהלית. תהליך הניקיון מגיע בעוד 04:12. <span class="text-cyan-300">הצליבו את כל ארבעת הקבצים.</span></p>
+      <p class="text-sm text-amber-300/90 mb-4">◈ בתחתית כל קובץ מוטבעת <b>מילת אימות, צורה וצבע</b>. קראו ורשמו את ארבע החותמות לפי מספרי AUDIT-01 עד AUDIT-04; הדלת של אריאל תבקש את הרצף.</p>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div id="filelist" class="space-y-2"></div>
+        <div class="glass glass-c rounded-xl p-4 mono text-[15px] leading-relaxed text-cyan-50 min-h-[240px] whitespace-pre-wrap overflow-y-auto max-h-[46vh]" id="viewer">— בחרו קובץ —</div>
+      </div>
+      <div class="mt-5 text-center">
+        <button id="analyze" class="btn glass glass-c rounded-xl px-8 py-3 heb-display text-cyan-300 text-lg opacity-30 pointer-events-none">הרצת ניתוח ⟵</button>
+      </div>
+    </div>`;
+  stage.appendChild(d);
+  const list=$('#filelist'), viewer=$('#viewer');
+  Object.entries(FILES).forEach(([k,f])=>{
+    const r=document.createElement('button');r.type='button';
+    r.className='file-row glass rounded-xl px-4 py-3 flex items-center gap-3 w-full text-right'+(S.evidence.has(k)?' read':'');
+    r.innerHTML=`<span class="text-xl">${f.icon}</span><span class="mono text-base" dir="ltr">${f.name}</span><span class="mr-auto mono text-xs text-cyan-400 chk">${S.evidence.has(k)?'✓ נקרא':''}</span>`;
+    r.onclick=ev=>{
+      ev.stopPropagation(); AudioSys.click();
+      if(!S.evidence.has(k)){ S.evidence.add(k); saveGame(); consequence(`מסמך AUDIT-0${f.frag+1} נקרא. חותמת האימות נמצאת בשורה האחרונה.`,'text-emerald-300'); }
+      r.classList.add('read'); r.querySelector('.chk').textContent='✓ נקרא';
+      viewer._skip&&viewer._skip(); viewer.textContent=''; typeText(viewer, f.body, Prefs.textSpeed===0?0:Math.min(5,Prefs.textSpeed));
+      if(S.evidence.size===Object.keys(FILES).length){ const a=$('#analyze'); a.classList.remove('opacity-30','pointer-events-none'); }
+    };
+    list.appendChild(r);
+  });
+  if(S.trace<20){
+    const hidden=document.createElement('button');hidden.type='button';hidden.className='file-row glass rounded-xl px-4 py-3 flex items-center gap-3 w-full text-right border-fuchsia-500/30';
+    hidden.innerHTML='<span class="text-xl">◈</span><span class="mono text-sm text-fuchsia-200" dir="ltr">.05_egress_shadow.tmp</span><span class="mr-auto text-xs text-fuchsia-300">MASKED</span>';
+    hidden.onclick=ev=>{ev.stopPropagation();findVillainTrace('trace_egress','קובץ הצללים נחתם TRANSIT-NULL ומצביע על יעד TEL-ASHAN-2 מעבר לים.');viewer._skip&&viewer._skip();viewer.textContent='';typeText(viewer,`EGRESS SHADOW // לא נכלל באינדקס\nמקור: MIRROR-0\nיעד: TEL-ASHAN-2 // OFFSHORE GRID\nחתימת שירות: TRANSIT-NULL / TN-071\n\nההעתקה החלה 11 דקות לפני המחיקה.`,Prefs.textSpeed===0?0:Math.min(5,Prefs.textSpeed));hidden.querySelector('span:last-child').textContent='✓ נמצא';};
+    list.appendChild(hidden);
+  }
+  if(S.evidence.size===Object.keys(FILES).length){const a=$('#analyze');a.classList.remove('opacity-30','pointer-events-none');}
+  $('#analyze').onclick=ev=>{ ev.stopPropagation(); AudioSys.good(); go('resident_echo'); };
+}
+
+/* ============================================================
+   פאזל 3 — חותם הארכיטקט (מנעול גליפים)
+   ============================================================ */
+function showDoorLock(){
+  clearStage(); setLoc('הקמפוס הישן // דלת שירות','door');
+  const pads=['▲','■','◆','⬢','●','✚','✦','❖'];
+  const d=document.createElement('div');
+  d.className='w-full max-w-2xl fade-in';
+  d.innerHTML=`
+    <div class="glass frame rounded-2xl p-6 md:p-8">${corners}
+      <div class="heb-display text-purple-300 text-xl mb-1">⌘ חותם הארכיטקט</div>
+      <p class="text-base md:text-lg text-purple-100 mb-2">על דלת השירות לגג — מנעול גליפים. הזינו את ארבע הצורות מחותמות האימות, לפי הסדר AUDIT-01 עד AUDIT-04. הצבע של כל מקש צריך להתאים לצבע שנכתב במסמך.</p>
+      <div class="text-sm mb-4 glass rounded-xl px-4 py-2 text-amber-200">הדלת לא נותנת את הרצף. מספרי AUDIT קובעים את הסדר; בכל מסמך השורה האחרונה מחברת מילת אימות, צורה וצבע. היומן שומר רק מסמכים שבאמת נקראו.</div>
+      <div class="flex gap-3 justify-center mb-5" id="slots" dir="ltr">
+        ${CODE.map(()=>'<div class="slot"></div>').join('')}
+      </div>
+      <div class="grid grid-cols-4 gap-2 md:gap-3 mb-4" id="pads" dir="ltr"></div>
+      <div class="flex justify-center gap-3">
+        <button id="dl-back" class="btn glass rounded-xl px-5 py-2 text-sm text-purple-300">⌫ ניקוי</button>
+        <button id="dl-journal" class="btn glass rounded-xl px-5 py-2 text-sm text-amber-300">◫ פתיחת יומן המסמכים</button>
+        <button id="dl-checksum" class="btn glass rounded-xl px-4 py-2 text-xs text-purple-400 mono">CRC?</button>
+      </div>
+      <p id="dl-msg" class="text-center mt-4 text-base text-purple-200/80 min-h-[28px]"></p>
+    </div>`;
+  stage.appendChild(d);
+  const slots=[...d.querySelectorAll('.slot')], padbox=$('#pads'), dmsg=$('#dl-msg');
+  let entry=[];
+  pads.forEach(g=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='sigil'; b.textContent=g; b.style.color=CODE_COLORS[g]||'#e2d9f3'; b.style.textShadow=`0 0 10px ${CODE_COLORS[g]||'#fff'}55`;
+    b.setAttribute('aria-label','סמל '+g);
+    b.onclick=ev=>{ ev.stopPropagation();
+      if(entry.length>=4) return;
+      AudioSys.blip(); entry.push(g);
+      const sl=slots[entry.length-1]; sl.textContent=g; sl.style.color=CODE_COLORS[g]; sl.classList.add('filled');
+      if(entry.length===4) check();
+    };
+    padbox.appendChild(b);
+  });
+  $('#dl-back').onclick=ev=>{ ev.stopPropagation(); AudioSys.click(); entry=[]; slots.forEach(s=>{s.textContent='';s.classList.remove('filled');}); dmsg.textContent=''; };
+  $('#dl-journal').onclick=ev=>{ev.stopPropagation();showInfoPanel('journal');};
+  $('#dl-checksum').onclick=ev=>{ev.stopPropagation();if(findSecret('door_crc','חותם הדלת כולל בית חמישי שאינו מוצג: 0x07, אותו היסט זמן ממנעול הסיגילים.')){dmsg.className='text-center mt-4 text-base text-fuchsia-300';dmsg.textContent='CRC-05: 0x07. החותם מצפה לבית חמישי שהממשק מסתיר.';}else dmsg.textContent='בית ה-CRC הנסתר כבר תועד.';};
+  function check(){
+    if(entry.join('')===CODE.join('')){
+      AudioSys.good(); slots.forEach(s=>s.classList.add('filled'));
+      dmsg.textContent='✓ החותם מזהה את החתימה. הבריחים נסוגים כאילו נעים להם.';
+      dmsg.className='text-center mt-4 text-base text-emerald-300';
+      consequence(S.lockFails? `החותם נפתח אחרי ${S.lockFails} כישלונות` : 'החותם נפתח בניסיון ראשון', S.lockFails?'text-amber-300':'text-emerald-300');
+      setTimeout(()=>go('arielGate'),1400);
+    } else {
+      S.lockFails++; bumpTrace(10); neuroHit(18,'חותם הארכיטקט החזיר נעילה עצבית'); AudioSys.bad();
+      allyMistake('ariel','מנעול החותם רשם ניסיון שגוי');
+      d.firstElementChild.classList.add('shake'); setTimeout(()=>d.firstElementChild.classList.remove('shake'),450);
+      entry=[]; slots.forEach(s=>{s.textContent='';s.classList.remove('filled');});
+      dmsg.className='text-center mt-4 text-base text-rose-300';
+      dmsg.textContent = S.lockFails>=2
+        ? 'מוקד-7, באוזנייה: "הסדר הוא מספרי. אל תנחש צורות — חזור לשורה האחרונה בכל אחד מארבעת המסמכים: תזמון, רווח, סיכון, עד."'
+        : '✗ הצורה או הצבע אינם תואמים לחותמות AUDIT. (+10% איכון) קראו את השורה האחרונה בכל מסמך.';
+    }
+  }
+}
+
+/* ============================================================
+   אריאל — בחירת ראיה + ביקורת אבטחת מידע
+   ============================================================ */
+const ARIEL_EVIDENCE=[
+  {id:'purge',title:'פקודת המחיקה החתומה',note:'חתימת //ARCH-01 וחותמת זמן 21 יום לפני ההשקה'},
+  {id:'memo',title:'מזכר התמחור של הספק',note:'249₪ לחודש לכל זהות משוחזרת'},
+  {id:'ciso',title:'הערכת הסיכונים',note:'התרעה שלא נקראה על טבלת המושהים'},
+  {id:'moked',title:'פקודת הארכוב של מוקד-7',note:'אותו מפתח הציל עד לפני שנתיים'},
+];
+function showArielEvidence(){
+  clearStage();setLoc('הקמפוס הישן // הגג','roof');
+  const d=document.createElement('div');d.className='w-full max-w-3xl fade-in';
+  const hint=S.trustA>=2?'"אל תראה לי מי הרוויח. תראה לי מה מוכיח שהפעולה תוכננה ושבוצעה בסמכות גנובה."':'"מניע הוא סיפור. אני צריך תכנון והרשאה באותו מסמך."';
+  d.innerHTML=`<div class="glass frame rounded-2xl p-6 md:p-8">${corners}<div class="flex items-center gap-3 mb-4"><div class="portrait" style="width:62px;height:62px">${portraitHTML('ariel')}</div><div><div class="heb-display text-purple-200 text-xl">אריאל // הראה לי ראיה אחת</div><div class="text-amber-200 mt-1">${hint}</div></div></div><div id="ae-list" class="grid md:grid-cols-2 gap-3"></div><p id="ae-msg" class="mt-4 min-h-[48px] text-purple-200"></p></div>`;stage.appendChild(d);
+  ARIEL_EVIDENCE.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.className='choice glass rounded-xl p-4 text-right';b.innerHTML=`<span class="mono text-cyan-300 ml-2">0${i+1}</span><b>${e.title}</b><small class="block mt-2 text-purple-300">${e.note}</small>`;b.onclick=()=>{if(S.arielEvidence)return;S.arielEvidence=e.id;if(e.id==='purge'){S.trustA++;puzzleWin();AudioSys.good();$('#ae-msg').className='mt-4 min-h-[48px] text-emerald-300';$('#ae-msg').textContent='נכון. המסמך מחבר כוונה מוקדמת, חתימת הנהלה וקורבנות מוגדרים.';}else{S.trustA=Math.max(0,S.trustA-1);puzzleFail();spendRunTime(30);$('#ae-msg').className='mt-4 min-h-[48px] text-amber-300';$('#ae-msg').textContent='הראיה חשובה, אבל היא מוכיחה מניע או סיכון — לא מי הכין פקודה מורשית מראש. אריאל מאבד חצי דקה ומסדר את התיק בעצמו.';}setTimeout(()=>go('ariel_evidence_response'),1100);};$('#ae-list').appendChild(b);});
+}
+
+const SECURITY_ROUNDS=[
+  {q:'תבנית חתומה הוכנה ל-QUARANTINE. הרשאת מעבר החליפה רק את הערך ל-DELETE, והחתימה עדיין אומתה. איזה כשל אפשר זאת?',hint:'החתימה תקינה קריפטוגרפית. השאלה היא על מה בדיוק היא התחייבה.',a:['פריצת brute-force למפתח הפרטי','כשל בתחום החתימה: התבנית נחתמה בלי לקשור את הפעולה הסופית למשמעותה','SQL injection דרך שדה שם האזרח','הצפנה חלשה של ערוץ הרשת'],ok:1,why:'חתימה על מעטפת ניתנת לשינוי אינה אישור לפעולה שבתוכה. צריך לחתום על ייצוג קנוני וסופי.'},
+  {q:'אותו אסימון מנהל מופיע בשני מתקנים באותה שנייה. מה הבדיקה הראשונה שמבדילה בין גניבת אסימון לבין זיוף לוג?',hint:'אל תשאל אם הסיסמה נכונה; שאל אם אותה בקשה הייתה יכולה להיות משודרת שוב.',a:['להחליף מיד את כל הסיסמאות בעיר','להשוות nonce, מזהה מכשיר וחותמת ערוץ ולבדוק שימוש חוזר','למחוק את האירוע המאוחר יותר','לבדוק אם שני המחשבים באותה מערכת הפעלה'],ok:1,why:'nonce ומחייב-מכשיר חושפים replay או שיבוט בלי להניח מראש איזה לוג שקרי.'},
+  {q:'צריך שיומן MIRROR-AUDIT ישרוד גם מנהל מערכת עוין. איזה מבנה נותן את ההוכחה החזקה ביותר?',hint:'עותק גיבוי רגיל ניתן לשכתוב יחד עם המקור.',a:['קובץ ZIP עם סיסמה אצל ה-CTO','שרשרת hash append-only באחסון WORM עם חותמת זמן חיצונית','צילום מסך יומי שנשלח בדוא"ל','מסד נתונים עם הרשאת ADMIN נוספת'],ok:1,why:'שרשרת hash מגלה שינוי, WORM מונע שכתוב, וחותמת חיצונית מונעת מהמנהל לשכתב גם את הזמן.'},
+  {q:'הפרופילים הועתקו לפני המחיקה. איזה צירוף בקרה היה חושף את ההדלפה בזמן אמת בלי לקרוא את תוכן האזרחים?',hint:'אפשר לזהות יעד, נפח וחריגה מהתפקיד בלי לפענח את המידע.',a:['סריקת אנטי-וירוס על כל פרופיל','allowlist ליעדי יציאה, יומני flow בלתי-ניתנים לשכתוב והתראה על נפח חריג','CAPTCHA לכל עובד','דחיסת הקבצים לפני השליחה'],ok:1,why:'בקרת egress ומטא-דאטה מספקות זיהוי מוקדם בלי להפוך את מערך ההגנה לעוד קורא של הזיכרונות.'},
+];
+function showSecurityReview(){
+  clearStage();setLoc('הקמפוס הישן // ביקורת אבטחה','roof');let round=S.securityRound||0,locked=false;
+  if(round>=SECURITY_ROUNDS.length){go('ariel_security_result');return;}
+  const d=document.createElement('div');d.className='w-full max-w-3xl fade-in';d.innerHTML=`<div class="glass frame rounded-2xl p-6 md:p-8">${corners}<div class="flex items-center gap-3 mb-4"><div class="portrait" style="width:58px;height:58px">${portraitHTML('ariel')}</div><div><div class="heb-display text-purple-200 text-xl">אריאל // SECURITY REVIEW</div><div class="mono text-xs text-purple-400">CASE <span id="sec-n">1</span> / ${SECURITY_ROUNDS.length}</div></div></div><p id="sec-q" class="text-xl text-purple-50 leading-relaxed mb-3"></p><button id="sec-hint" class="btn glass rounded-lg px-4 py-2 text-sm text-amber-300 mb-4">◫ רמז מאריאל</button><p id="sec-hint-text" class="hidden glass rounded-xl px-4 py-3 text-amber-200 mb-4"></p><div id="sec-options" class="space-y-2"></div><p id="sec-msg" class="mt-4 min-h-[54px]"></p></div>`;stage.appendChild(d);
+  const render=()=>{locked=false;const R=SECURITY_ROUNDS[round];$('#sec-n').textContent=round+1;$('#sec-q').textContent=R.q;$('#sec-msg').textContent='';$('#sec-hint-text').classList.add('hidden');const box=$('#sec-options');box.innerHTML='';$('#sec-hint').onclick=()=>{const h=$('#sec-hint-text');h.classList.remove('hidden');h.textContent=S.trustA>=2?R.hint:'אריאל: "חזור לעובדות שכבר מסרו לך. אני עוד לא פותר את זה בשבילך."';};R.a.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.className='choice glass rounded-xl px-5 py-3 text-base w-full text-right';b.textContent=label;b.onclick=()=>{if(locked)return;locked=true;if(i===R.ok){S.secQuizScore++;S.trustA++;puzzleWin();AudioSys.good();$('#sec-msg').className='mt-4 min-h-[54px] text-emerald-300';$('#sec-msg').textContent='✓ '+R.why;}else{S.secQuizMiss++;S.trustA=Math.max(0,S.trustA-1);puzzleFail();neuroHit(10,'אריאל דחה מודל איום שגוי');loseCitizens(450,'העיכוב בביקורת האבטחה השאיר מנה נוספת מחוץ למסלול');$('#sec-msg').className='mt-4 min-h-[54px] text-rose-300';$('#sec-msg').textContent='לא. '+R.hint;}S.securityRound=round+1;setTimeout(()=>{round++;if(round>=SECURITY_ROUNDS.length)go('ariel_security_result');else render();},1500);};box.appendChild(b);});};render();
+}
+
+/* ============================================================
+   אתגר אריאל — בניית לחץ פוליטי לפני ישיבת הדירקטוריון
+   ============================================================ */
+const POLITICAL_ROUNDS = [
+  {title:'הם מסמנים שעיר לעזאזל', text:'הדירקטוריון יטען שליזה פעלה לבד וידרוש הצבעה מיידית על ניתוק הגישה שלה. מה המהלך הראשון?',
+   options:['לפרסם מיד את כל חומר הגלם ברשת','להעביר לוועדת הביקורת את מסמך הסיכונים עם אישורי הקריאה הריקים','לאיים על יו"ר הדירקטוריון בשיחה פרטית'], ok:1,
+   win:'ועדת הביקורת מחויבת לפתוח בדיקה. ההצבעה המהירה נעצרת; ליזה נשארת מחוברת.'},
+  {title:'הספק קונה את הנרטיב', text:'אומני-עתיד מציעים "סיוע חירום" ובמקביל לוחשים שהתקלה מוכיחה שמרידיאן זקוקה להם. איך שוברים את הברית?',
+   options:['מציגים לסמנכ"ל הכספים את המזכר שבו הספק מתמחר כל אזרח מאופס','מוחקים לספק את החשבוניות','מבטיחים לספק חוזה גדול יותר אחרי המשבר'], ok:0,
+   win:'הסמנכ"ל מבין שהמזכר הוא ניגוד עניינים פלילי ומתרחק מהספק בשידור חי.'},
+  {title:'הם רוצים לכבות את הראיות', text:'ה-CTO מבקש "כיבוי מונע" של MIRROR-0 לפני שתתחיל הבדיקה. מה עוצר אותו בלי לחשוף את מיקומכם?',
+   options:['אריאל מפעיל צו שימור ראיות על הלוג החתום','ליזה שולחת לו אימוג\'י של אש','דימיטרי מפיל את החשמל בבניין'], ok:0,
+   win:'צו השימור הופך כל ניסיון כיבוי להשמדת ראיות. ה-CTO מוריד את היד מהמתג.'},
+];
+function showPolitics(){
+  clearStage(); setLoc('ערוץ מוצפן // ישיבת החירום','boardroom');
+  let round=S.politicsRound||0, locked=false;
+  if(round>=POLITICAL_ROUNDS.length){go('ariel_politics_result');return;}
+  const d=document.createElement('div'); d.className='w-full max-w-3xl fade-in';
+  d.innerHTML=`<div class="glass frame rounded-2xl p-6 md:p-8">${corners}
+    <div class="flex items-center gap-4 mb-4"><div class="portrait" style="width:64px;height:64px">${portraitHTML('ariel')}</div>
+      <div><div class="heb-display text-purple-200 text-xl">אריאל // חדר מלחמה פוליטי</div><div class="text-sm text-purple-300/70">שלושה מהלכים לפני שהדירקטוריון סוגר את הצומת</div></div></div>
+    <div class="flex gap-2 mb-5" id="pol-track">${POLITICAL_ROUNDS.map((_,i)=>`<div class="h-2 flex-1 rounded bg-purple-950 border border-purple-500/20" id="pol-${i}"></div>`).join('')}</div>
+    <div class="heb-display text-amber-300 text-lg mb-2" id="pol-title"></div>
+    <p class="text-xl leading-relaxed text-purple-50 mb-5" id="pol-text"></p>
+    <div class="space-y-2" id="pol-options"></div>
+    <p class="mt-4 min-h-[52px] text-base" id="pol-msg"></p>
+  </div>`;
+  stage.appendChild(d);
+  (S.politicsResults||[]).forEach((good,i)=>{$('#pol-'+i).className=`h-2 flex-1 rounded ${good?'bg-emerald-400':'bg-rose-400'}`;});
+  const render=()=>{
+    locked=false; const R=POLITICAL_ROUNDS[round]; $('#pol-title').textContent=`מהלך ${round+1}: ${R.title}`; $('#pol-text').textContent=R.text; $('#pol-msg').textContent='';
+    const box=$('#pol-options'); box.innerHTML='';
+    R.options.forEach((label,i)=>{ const b=document.createElement('button'); b.className='choice glass rounded-xl px-5 py-3.5 text-lg w-full text-right'; b.textContent=label;
+      b.onclick=ev=>{ev.stopPropagation(); if(locked)return; locked=true;
+        const good=i===R.ok; if(good){S.politics++; S.trustA++; puzzleWin(); AudioSys.good(); $('#pol-msg').className='mt-4 min-h-[52px] text-base text-emerald-300'; $('#pol-msg').textContent='✓ '+R.win; $('#pol-'+round).className='h-2 flex-1 rounded bg-emerald-400';}
+        else {bumpTrace(5); puzzleFail(); neuroHit(14,'מהלך שגוי הפעיל נגדך לחץ תודעתי'); allyMistake('ariel','המהלך הפוליטי החליש את העמדה שלנו'); loseCitizens(1200,'הדירקטוריון ניצל את המהלך השגוי ואישר מחיקת מנה נוספת'); AudioSys.bad(); $('#pol-msg').className='mt-4 min-h-[52px] text-base text-rose-300'; $('#pol-msg').textContent='המהלך יוצר רעש, אבל לא משנה את מאזן הכוח — והדירקטוריון מנצל את חלון ההזדמנות. אריאל מאלתר מסלול חלופי. (+5% איכון)'; $('#pol-'+round).className='h-2 flex-1 rounded bg-rose-400';}
+        S.politicsResults[round]=good;S.politicsRound=round+1;saveGame();
+        setTimeout(()=>{round++; if(round>=POLITICAL_ROUNDS.length) go('ariel_politics_result'); else render();},1300);
+      }; box.appendChild(b);
+    });
+  }; render();
+}
+
+/* ============================================================
+   מבוך עצבי — שליטה רציפה בעכבר/מגע, קירות גורמים נזק
+   ============================================================ */
+const MAZE_WALLS=[
+  {x:0,y:0,w:800,h:14},{x:0,y:406,w:800,h:14},{x:0,y:0,w:14,h:420},{x:786,y:0,w:14,h:420},
+  {x:120,y:14,w:24,h:316},{x:205,y:90,w:24,h:316},{x:290,y:14,w:24,h:320},
+  {x:375,y:86,w:24,h:320},{x:460,y:14,w:24,h:318},{x:545,y:92,w:24,h:314},
+  {x:630,y:14,w:24,h:322},{x:690,y:88,w:24,h:318}
+];
+function showNeuralMaze(){
+  if(S.mazeDone){go('maze_done');return;}
+  clearStage();setLoc('MIRROR-0 // נתיב עצבי','node');
+  const lizaOnline=!S.offline.includes('liza'), damage=lizaOnline?6:10;
+  const d=document.createElement('div');d.className='w-full max-w-4xl fade-in';
+  d.innerHTML=`<div class="glass glass-c frame rounded-2xl p-5 md:p-7">${corners}
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-2"><div><div class="heb-display text-cyan-300 text-2xl">מבוך ההולכה העצבית</div><div class="text-purple-200">היכנסו דרך האזור הירוק והובילו את הסמן אל הצומת הכחול. אסור לגעת בקירות.</div></div><div class="glass rounded-xl px-3 py-2 mono text-sm text-rose-300">פגיעות: <b id="maze-hits">${S.mazeHits}</b></div></div>
+    <div class="maze-legend mb-3"><span><i class="maze-swatch bg-emerald-400"></i>START</span><span><i class="maze-swatch bg-cyan-400"></i>MIRROR-0</span><span><i class="maze-swatch bg-rose-500"></i>קיר נוירו</span></div>
+    <div class="glass rounded-xl p-2"><canvas id="maze-canvas" width="800" height="420" aria-label="מבוך עצבי: הזיזו את העכבר מהאזור הירוק אל הכחול בלי לגעת בקירות"></canvas></div>
+    <p id="maze-msg" class="mt-3 min-h-[52px] text-base ${lizaOnline?'text-emerald-300':'text-amber-300'}">${lizaOnline?'ליזה מחברת מייצב לקישור: כל פגיעה בקיר תגרום 6 נזק במקום 10.':'הערוץ של ליזה מנותק. אין מייצב; כל קיר יפגע בעוצמה מלאה.'}</p>
+    <button id="maze-reset" class="btn glass rounded-xl px-5 py-2 text-sm text-purple-200">↺ איפוס הסמן להתחלה</button>
+  </div>`;stage.appendChild(d);
+  const canvas=$('#maze-canvas'),ctx=canvas.getContext('2d'),msg=$('#maze-msg');
+  const start={x:22,y:178,w:64,h:64},goal={x:724,y:178,w:54,h:64},secretRect={x:408,y:38,w:26,h:22};
+  let active=false,done=false,cursor={x:62,y:210},last={...cursor};
+  const hitRect=(p,r,rad=7)=>p.x+rad>r.x&&p.x-rad<r.x+r.w&&p.y+rad>r.y&&p.y-rad<r.y+r.h;
+  const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+  const pointFrom=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*420/r.height};};
+  const draw=()=>{
+    ctx.clearRect(0,0,800,420);ctx.fillStyle='#05020a';ctx.fillRect(0,0,800,420);
+    ctx.strokeStyle='rgba(34,211,238,.08)';ctx.lineWidth=1;for(let x=20;x<800;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,420);ctx.stroke();}for(let y=20;y<420;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();}
+    ctx.fillStyle='rgba(74,222,128,.24)';ctx.strokeStyle='#4ade80';ctx.lineWidth=2;ctx.fillRect(start.x,start.y,start.w,start.h);ctx.strokeRect(start.x,start.y,start.w,start.h);
+    ctx.fillStyle='rgba(34,211,238,.25)';ctx.strokeStyle='#22d3ee';ctx.fillRect(goal.x,goal.y,goal.w,goal.h);ctx.strokeRect(goal.x,goal.y,goal.w,goal.h);
+    ctx.font='700 13px Consolas';ctx.textAlign='center';ctx.fillStyle='#bbf7d0';ctx.fillText('START',start.x+start.w/2,start.y+37);ctx.fillStyle='#a5f3fc';ctx.fillText('NODE',goal.x+goal.w/2,goal.y+37);
+    MAZE_WALLS.forEach(w=>{const g=ctx.createLinearGradient(w.x,w.y,w.x+w.w,w.y+w.h);g.addColorStop(0,'#7f1d48');g.addColorStop(1,'#e11d48');ctx.fillStyle=g;ctx.shadowColor='#f43f5e';ctx.shadowBlur=8;ctx.fillRect(w.x,w.y,w.w,w.h);ctx.shadowBlur=0;});
+    ctx.font='9px Consolas';ctx.fillStyle='rgba(232,121,249,.18)';ctx.fillText('TN-071',secretRect.x+secretRect.w/2,secretRect.y+14);
+    if(active){ctx.beginPath();ctx.arc(cursor.x,cursor.y,7,0,Math.PI*2);ctx.fillStyle='#f8fafc';ctx.shadowColor='#22d3ee';ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;}
+  };
+  const reset=(text)=>{active=false;cursor={x:62,y:210};last={...cursor};if(text)msg.textContent=text;draw();};
+  const segmentHits=(a,b)=>{const dist=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.max(1,Math.ceil(dist/4));for(let i=1;i<=steps;i++){const p={x:a.x+(b.x-a.x)*i/steps,y:a.y+(b.y-a.y)*i/steps};if(MAZE_WALLS.some(w=>hitRect(p,w)))return true;}return false;};
+  const wallHit=()=>{S.mazeHits++;$('#maze-hits').textContent=S.mazeHits;neuroHit(damage,'הסמן נגע בקיר של המבוך העצבי');saveGame();haptic([60,30,90]);reset(`פגיעה בקיר. ${damage} כוח חיים ירדו. חזרו לאזור START ונסו מסלול אחר.`);};
+  const move=e=>{
+    if(done||S.dead)return;const p=pointFrom(e);
+    if(!active){if(inside(p,start)){active=true;cursor=p;last=p;msg.className='mt-3 min-h-[52px] text-base text-cyan-200';msg.textContent='הקישור פעיל. המשיכו לנוע; יציאה מהלוח מאפסת את המסלול.';draw();}return;}
+    if(segmentHits(last,p)){wallHit();return;}
+    cursor=p;last=p;
+    if(inside(p,secretRect)&&!S.secrets.includes('maze_mask')){findSecret('maze_mask','בין קירות המבוך הוטבעה המחרוזת TN-071, כאילו בונה המבוך חתם מבפנים.');msg.className='mt-3 min-h-[52px] text-base text-fuchsia-300';msg.textContent='מסכה נסתרת נקראה מהקיר: TN-071. המשיכו בלי לצאת מהנתיב.';}
+    if(inside(p,goal)){done=true;active=false;S.mazeDone=true;puzzleWin();saveGame();AudioSys.good();msg.className='mt-3 min-h-[52px] text-base text-emerald-300';msg.textContent='הנתיב הושלם. MIRROR-0 מקבל את החתימה העצבית של עידן.';draw();setTimeout(()=>go('maze_done'),1200);return;}draw();
+  };
+  canvas.onpointermove=move;canvas.onpointerdown=e=>{canvas.setPointerCapture?.(e.pointerId);move(e);};
+  canvas.onpointerleave=()=>{if(active&&!done)reset('יצאתם מגבולות המבוך. אין נזק, אבל צריך להתחיל שוב מ־START.');};
+  $('#maze-reset').onclick=()=>reset('הסמן אופס. היכנסו שוב דרך START.');
+  draw();
+}
+
+/* ============================================================
+   ההסתערות על צומת הזיכרון — כל דמות פותרת שכבת הגנה אחרת
+   ============================================================ */
+const ASSAULT_STAGES = [
+  {title:'שכבה 1 // שלמות', text:'שומר הליבה מזהה את זרם הזיכרונות כהדלפה ומתחיל למחוק מקטעים לפני שהם מגיעים לצומת.', ally:'dimitri',
+   proof:'איזו עובדה מאפשרת להפוך את מנגנון המחיקה נגד עצמו?',proofOptions:['הפקודה המזויפת החליפה הסגר במחיקה אך שמרה חתימה וזמן','כל השרתים התחממו באותה דקה','הספק מחזיק בחשבוניות העיר'],proofOk:0,
+   win:'דימיטרי מציב את ההוראה המקורית שלו מעל פקודת המחיקה: נתוני אזרחים מוגנים. הקרח מסתובב נגד בעליו.'},
+  {title:'שכבה 2 // תהודה עצבית', text:'הצומת דורש חתימה חיה ומחזיר פרץ של שלושה סיגילים מהפריצה הראשונה. הפעם אין השמעה חוזרת חינם.', ally:'idan', mechanic:'sigil',
+   proof:'מהו הזיכרון הראשון שמוכיח שהאירוע היה מתוכנן?',proofOptions:['עמוד הסטטוס כתב עומס זמני','פקודה חתומה עם WHERE נכתבה 21 יום מראש','ליזה שתתה קפה לפני המשמרת'],proofOk:1,
+   win:'עידן נאחז בעובדה הראשונה שסומנה ביומן: המחיקה הייתה חתומה וממוקדת. החתימה העצבית מתייצבת.'},
+  {title:'שכבה 3 // שיוך', text:'40,412 פרופילים מפוצלים בין מיליוני פניות ישנות. אין אינדקס שמחבר אדם לזיכרונות שלו.', ally:'moked',
+   proof:'למה דווקא בוט תמיכה ישן יכול לבנות מחדש את האינדקס?',proofOptions:['הוא מחזיק מפתח הנהלה','הוא זוכר כל פנייה, כתובת וקול שעברו דרכו','הוא יודע לנחש שמות חסרים'],proofOk:1,
+   win:'מוקד-7 פותח שנתיים של פניות ששמר בחושך. כל כתובת, קול והרגל חוזרים לבעליהם.'},
+  {title:'שכבה 4 // סמכות', text:'הדירקטוריון מבטל את אישורי הגישה לבניין ומסמן את המסלול שלכם כחדירה פלילית.', ally:'ariel',
+   proof:'איזה מהלך הופך את החדירה לפעולת ביקורת חוקית?',proofOptions:['הדלפת כל חומר הגלם בלי הקשר','צו שימור ראיות ופתיחת בדיקה בוועדת הביקורת','כיבוי החשמל בבניין'],proofOk:1,
+   win:'אריאל מזרים את צו שימור הראיות ואת פרוטוקול ועדת הביקורת. החדירה הופכת, משפטית, לביקורת מורשית.'},
+  {title:'שכבה 5 // הכרעה', text:'MIRROR-0 פותח מסדרון עצבי דחוס. לעידן יש חמש שניות להעביר חתימה חיה דרך המסלול לפני שהפקודה ננעלת על FREEZE.', ally:'idan', mechanic:'pulse',
+   proof:'מה מוכיח ששחזור הוא החזרת אנשים ולא יצירת העתקים חדשים?',proofOptions:['הפרופילים המלאים הועתקו לפני המחיקה ותמונת המצב המקורית נשמרה','הדירקטוריון אישר את הפעולה','AURA בחרה את האפשרות בעצמה'],proofOk:0,
+   win:'עידן חותם RESTORE ביד רועדת. בפעם הראשונה הלילה, המערכת מצייתת לאדם במקום לתאגיד.'},
+  {title:'שכבה 6 // ניתוב', text:'AURA מסרבת לקבל את גיבויי התושבים: "מקור לא מורשה". צריך לבנות מסלול שחזור תקין בזמן אמת.', ally:'liza',
+   proof:'איזה סדר אתחול יוצר נתיב LEGACY מבודד ובטוח?',proofOptions:['UPS ואז GRID ואז כרטיס','נתק GRID, חבר 12V על OFF, העבר ל־UPS ואז אמת בכרטיס','כרטיס, GRID, ורק בסוף אבחון'],proofOk:1,
+   win:'ליזה מנתבת את הגיבויים דרך צומת ה-LEGACY שהחייאתם יחד וחותמת כל רשומה מחדש.'},
+];
+function showNodeAssault(){
+  clearStage(); setLoc('MIRROR-0 // צומת הזיכרון','node'); AudioSys.setTheme('hack');
+  let si=S.assaultIndex||0, locked=false;
+  if(si>=ASSAULT_STAGES.length){go('assault_done');return;}
+  const allies=['ariel','liza','dimitri','moked','idan'];
+  const online=['ariel','liza','dimitri','moked'].filter(a=>!S.offline.includes(a));
+  if(!S.assaultTeamReady){
+    S.assaultShield=online.includes('liza')?24:0;
+    S.assaultRefunds=online.includes('moked')?1:0;
+    S.assaultIntel=online.includes('dimitri')?2:0;
+    if(online.includes('ariel')){const cut=Math.min(15,S.trace);S.trace-=cut;updTrace();S.assaultBonuses.push(`אריאל מחק ${cut}% איכון באמצעות צו הביקורת`);}
+    S.assaultTeamReady=true;saveGame();
+  }
+  const d=document.createElement('div'); d.className='w-full max-w-3xl fade-in';
+  d.innerHTML=`<div class="glass frame rounded-2xl p-6 md:p-8">${corners}
+    <div class="heb-display text-cyan-300 text-2xl mb-1">⬡ ההסתערות על MIRROR-0</div>
+    <p class="text-purple-100 mb-3">כל שכבה בודקת משהו אחר: עובדות, זיכרון תנועתי או שליטה עצבית. אחרי הפתיחה עדיין צריך לחבר את האדם שמסוגל לבצע.</p>
+    <div id="as-protocols" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4"></div>
+    <div class="grid grid-cols-6 gap-2 mb-5" id="as-track">${ASSAULT_STAGES.map((_,i)=>`<div class="h-2 rounded bg-purple-950 border border-purple-500/20" id="as-${i}"></div>`).join('')}</div>
+    <div class="heb-display text-amber-300 text-lg mb-2" id="as-title"></div>
+    <p class="text-xl leading-relaxed text-purple-50 min-h-[82px]" id="as-text"></p>
+    <div id="as-proof" class="space-y-2 mt-4"></div>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-5 hidden" id="as-allies"></div>
+    <p class="mt-4 min-h-[58px] text-base" id="as-msg"></p>
+  </div>`; stage.appendChild(d);
+  for(let i=0;i<si;i++) $('#as-'+i).className='h-2 rounded bg-emerald-400';
+  const protocols=()=>{
+    const rows=[
+      ['liza','מייצב נוירו',S.offline.includes('liza')?'OFFLINE':`${S.assaultShield} מגן`],
+      ['moked','ביטול טעות',S.offline.includes('moked')?'OFFLINE':`${S.assaultRefunds} זמין`],
+      ['dimitri','פסילת נתיב',S.offline.includes('dimitri')?'OFFLINE':`${S.assaultIntel} נותרו`],
+      ['ariel','כיסוי משפטי',S.offline.includes('ariel')?'OFFLINE':'איכון הופחת'],
+    ];
+    $('#as-protocols').innerHTML=rows.map(([a,title,status])=>`<div class="glass rounded-xl p-2 text-xs ${S.offline.includes(a)?'opacity-35':'text-purple-100'}"><div class="flex items-center gap-2"><div class="portrait" style="width:30px;height:30px">${portraitHTML(a)}</div><b>${title}</b></div><div class="mono mt-1 ${S.offline.includes(a)?'text-rose-300':'text-cyan-300'}">${status}</div></div>`).join('');
+  };
+  const setMsg=(text,good=false)=>{const m=$('#as-msg');m.className=`mt-4 min-h-[58px] text-base ${good?'text-emerald-300':'text-rose-300'}`;m.textContent=text;};
+  const penalty=(reason,ally=null,damage=14,trace=4)=>{
+    if(S.assaultRefunds>0){S.assaultRefunds--;AudioSys.good();setMsg('מוקד-7 פותח מחדש את הפנייה ומבטל את הטעות לפני שהיא נכתבת לצומת. לא נגרם נזק.',true);protocols();saveGame();return;}
+    const absorbed=Math.min(S.assaultShield,damage);S.assaultShield-=absorbed;const remaining=damage-absorbed;
+    if(trace)bumpTrace(trace);if(remaining>0)neuroHit(remaining,reason);if(ally)allyMistake(ally,'חיברת אותי לשכבה שאינה בתחום שלי');
+    AudioSys.bad();setMsg(`${absorbed?`המייצב של ליזה ספג ${absorbed} נזק. `:''}${remaining?`${remaining} נזק עבר לעידן. `:''}(+${trace}% איכון)`);protocols();saveGame();
+  };
+  const finishStage=(a,R)=>{
+    locked=true;let extra='';
+    if(a!=='idan'){
+      S.alliesUsed.push(a);const healed=Math.min(5,100-S.hp);S.hp+=healed;S.trace=Math.max(0,S.trace-4);updHealth();updTrace();
+      extra=` חיבור צוות נקי: ${healed?`+${healed} חיים, `:''}-4% איכון.`;S.assaultBonuses.push(`${NAMES[a]} סגר/ה את ${R.title}`);
+    }else if(R.ally!=='idan'){
+      const absorbed=Math.min(S.assaultShield,18);S.assaultShield-=absorbed;const remaining=18-absorbed;bumpTrace(12);if(remaining>0)neuroHit(remaining,'עידן נשא לבדו שכבה שיועדה למומחה');
+      extra=` המומחה חסר; עידן ביצע מעקף ידני. ${absorbed?`המגן ספג ${absorbed}. `:''}+12% איכון.`;
+    }
+    if(S.dead)return;
+    S.assaultClears++;S.assaultIndex=si+1;puzzleWin();AudioSys.good();$('#as-'+si).className='h-2 rounded bg-emerald-400';setMsg('✓ '+R.win+extra,true);protocols();saveGame();
+    setTimeout(()=>{si++;if(si>=ASSAULT_STAGES.length){S.saved=Math.max(0,40412-S.citizensLost);const msg=S.citizensLost?`${S.saved.toLocaleString('he-IL')} זהויות שוחזרו. ${S.citizensLost.toLocaleString('he-IL')} אבדו בדרך.`:'40,412 זהויות שוחזרו. כל התושבים חזרו.';consequence(msg,S.citizensLost?'text-amber-300':'text-emerald-300');go('assault_done');}else renderStage();},1800);
+  };
+  const renderAllies=(R)=>{
+    $('#as-proof').innerHTML='<div class="glass rounded-xl px-4 py-3 text-emerald-300">✓ העובדה אומתה. עכשיו בחרו מי מסוגל לבצע אותה.</div>';
+    const box=$('#as-allies');box.classList.remove('hidden');box.innerHTML='';
+    if(!S.assaultOrders[si]){const order=[...allies];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}S.assaultOrders[si]=order;saveGame();}
+    S.assaultOrders[si].forEach(a=>{const used=a!=='idan'&&S.alliesUsed.includes(a),offline=a!=='idan'&&S.offline.includes(a),disabled=used||offline;const b=document.createElement('button');b.type='button';b.disabled=disabled;b.className=`glass rounded-xl p-3 text-center ${disabled?'opacity-30':'btn'}`;
+      b.innerHTML=`<div class="portrait mx-auto mb-2" style="width:54px;height:54px">${portraitHTML(a)}</div><div class="text-sm ${COLORS[a]||'text-pink-300'}">${NAMES[a]}</div>${offline?'<div class="mono text-[10px] text-rose-400 mt-1">OFFLINE</div>':used?'<div class="mono text-[10px] text-purple-400 mt-1">USED</div>':'<div class="mono text-[10px] text-emerald-300 mt-1">READY</div>'}`;
+      b.onclick=()=>{if(locked||disabled)return;if(a===R.ally||a==='idan')finishStage(a,R);else{locked=true;puzzleFail();penalty('בחירת מומחה שגויה קרסה לתוך הקישור',a,16,4);loseCitizens(800,'שכבת ההגנה החזיקה מעמד עוד כמה שניות ומחקה מנה נוספת');setTimeout(()=>{locked=false;},800);}};box.appendChild(b);
+    });
+  };
+  const renderProof=(R)=>{
+    const box=$('#as-proof');box.innerHTML=`<div class="glass rounded-xl px-4 py-3 text-amber-200 flex items-start justify-between gap-3"><span>הוכחת עובדה: ${R.proof}</span><button id="as-journal" class="btn glass rounded-lg px-2 py-1 text-xs text-amber-300 shrink-0">◫ יומן</button></div>`;$('#as-allies').classList.add('hidden');$('#as-allies').innerHTML='';
+    $('#as-journal').onclick=()=>showInfoPanel('journal');
+    let blocked=S.assaultIntelBlocks[si];
+    if(blocked===undefined&&S.assaultIntel>0){blocked=R.proofOptions.findIndex((_,i)=>i!==R.proofOk);S.assaultIntelBlocks[si]=blocked;S.assaultIntel--;saveGame();protocols();}
+    R.proofOptions.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.className='choice glass rounded-xl px-5 py-3 text-base w-full text-right';b.disabled=i===blocked;b.innerHTML=i===blocked?`<span class="text-blue-300">דימיטרי פסל: </span><s>${label}</s>`:label;
+      b.onclick=()=>{if(locked||i===blocked)return;if(i===R.proofOk){locked=true;S.assaultProofDone[si]=true;puzzleWin();AudioSys.good();setMsg('העובדה תואמת ליומן ולמסמכים. שכבת הביצוע נפתחת.',true);saveGame();setTimeout(()=>{locked=false;renderAllies(R);},700);}else{locked=true;puzzleFail();penalty('הצומת דחה הוכחה שאינה תואמת לזיכרונות',null,14,3);setTimeout(()=>{locked=false;},800);}};box.appendChild(b);
+    });
+  };
+  const renderAssaultSigil=R=>{
+    const box=$('#as-proof');$('#as-allies').classList.add('hidden');$('#as-allies').innerHTML='';
+    if(!S.assaultMiniSeq[si]){const seq=[];while(seq.length<3){const n=Math.floor(Math.random()*6);if(seq.at(-1)!==n)seq.push(n);}S.assaultMiniSeq[si]=seq;}
+    const seq=S.assaultMiniSeq[si];let input=0,accept=false;
+    box.innerHTML='<div class="glass rounded-xl px-4 py-3 text-amber-200 mb-3">פרץ סיגילים: צפו בשלושה גליפים והחזירו אותם באותו סדר.</div><div id="as-mini-strip" class="flex justify-center gap-3 min-h-[42px] mb-3"></div><div id="as-mini-grid" class="grid grid-cols-3 md:grid-cols-6 gap-2"></div>';
+    SIGILS.slice(0,6).forEach((g,i)=>{const b=document.createElement('button');b.type='button';b.className='sigil';b.textContent=g.s;b.style.color=g.c;b.onclick=()=>{if(!accept||locked)return;if(i!==seq[input]){accept=false;input=0;puzzleFail();penalty('פרץ סיגילים שגוי חזר דרך הקישור',null,12,3);loseCitizens(400,'שכבת התהודה מחקה מקטע בזמן האיפוס');setTimeout(play,900);return;}AudioSys.click();if(++input===seq.length){accept=false;S.assaultMechanicDone[si]=true;puzzleWin();AudioSys.good();setMsg('✓ הזיכרון התנועתי תואם לפריצה הראשונה. חתימת עידן אושרה.',true);setTimeout(()=>renderAllies(R),650);}};$('#as-mini-grid').appendChild(b);});
+    const play=async()=>{accept=false;input=0;const strip=$('#as-mini-strip');if(!strip)return;strip.innerHTML='<span class="mono text-purple-400">READING...</span>';await new Promise(r=>setTimeout(r,450));strip.innerHTML='';for(const n of seq){const g=SIGILS[n],s=document.createElement('span');s.className='glass rounded-lg px-3 py-1 text-2xl';s.style.color=g.c;s.textContent=g.s;strip.appendChild(s);AudioSys.blip();await new Promise(r=>setTimeout(r,330));s.style.opacity=.18;}strip.innerHTML='<span class="text-cyan-300">עכשיו אתם.</span>';accept=true;};play();
+  };
+  const renderAssaultPulse=R=>{
+    const box=$('#as-proof');$('#as-allies').classList.add('hidden');$('#as-allies').innerHTML='';
+    box.innerHTML='<div class="glass rounded-xl px-4 py-3 text-amber-200 mb-3 flex justify-between"><span>מסדרון עצבי: עברו מ-START ל-RESTORE בתוך 5 שניות.</span><b id="pulse-time" class="mono text-rose-300">5.0</b></div><canvas id="pulse-canvas" width="600" height="160" aria-label="מסדרון עצבי: הובילו את הסמן מ-START ל-RESTORE בתוך חמש שניות בלי לגעת בקירות" class="w-full rounded-lg border border-purple-500/40 bg-black" style="aspect-ratio:600/160;touch-action:none;cursor:crosshair"></canvas>';
+    const c=$('#pulse-canvas'),x=c.getContext('2d'),start={x:12,y:58,w:54,h:44},goal={x:534,y:58,w:54,h:44};let active=false,last=null,deadline=0,timer=null;
+    const center=px=>80+34*Math.sin(px/48)+12*Math.sin(px/19),inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+    const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*160/r.height};};
+    const draw=()=>{x.clearRect(0,0,600,160);x.fillStyle='#05020a';x.fillRect(0,0,600,160);x.beginPath();for(let px=0;px<=600;px+=3){const y=center(px)-25;px?x.lineTo(px,y):x.moveTo(px,y);}for(let px=600;px>=0;px-=3)x.lineTo(px,center(px)+25);x.closePath();x.fillStyle='rgba(34,211,238,.12)';x.fill();x.strokeStyle='#e11d48';x.lineWidth=4;x.stroke();x.fillStyle='rgba(74,222,128,.35)';x.fillRect(start.x,start.y,start.w,start.h);x.fillStyle='rgba(34,211,238,.35)';x.fillRect(goal.x,goal.y,goal.w,goal.h);x.textAlign='center';x.fillStyle='#d1fae5';x.font='11px Consolas';x.fillText('START',start.x+start.w/2,84);x.fillStyle='#cffafe';x.fillText('RESTORE',goal.x+goal.w/2,84);};
+    const fail=reason=>{clearInterval(timer);active=false;last=null;puzzleFail();penalty(reason,null,13,3);loseCitizens(400,'מסדרון ההכרעה ננעל בזמן האיפוס');setMsg('המסדרון אופס. היכנסו שוב דרך START.',false);};
+    const segmentBad=(a,b)=>{const d=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.max(1,Math.ceil(d/3));for(let i=1;i<=steps;i++){const p={x:a.x+(b.x-a.x)*i/steps,y:a.y+(b.y-a.y)*i/steps};if(p.x>66&&p.x<534&&Math.abs(p.y-center(p.x))>22)return true;}return false;};
+    const move=e=>{if(S.dead||S.assaultMechanicDone[si])return;const p=pos(e);if(!active){if(inside(p,start)){active=true;last=p;deadline=performance.now()+5000;timer=setInterval(()=>{const left=Math.max(0,(deadline-performance.now())/1000);$('#pulse-time').textContent=left.toFixed(1);if(left<=0)fail('חלון חמש השניות נסגר');},80);}return;}if(segmentBad(last,p)){fail('החתימה נגעה בקיר המסדרון');return;}last=p;if(inside(p,goal)){clearInterval(timer);active=false;S.assaultMechanicDone[si]=true;puzzleWin();AudioSys.good();setMsg('✓ החתימה עברה לפני נעילת FREEZE. עידן יכול לחתום RESTORE.',true);setTimeout(()=>renderAllies(R),650);}};
+    c.onpointermove=move;c.onpointerdown=e=>{c.setPointerCapture?.(e.pointerId);move(e);};c.onpointerleave=()=>{if(active)fail('החתימה יצאה מגבולות המסדרון');};draw();
+  };
+  const renderStage=()=>{locked=false;const R=ASSAULT_STAGES[si];$('#as-title').textContent=R.title;$('#as-text').textContent=R.text;$('#as-msg').textContent='';protocols();if(S.assaultProofDone[si]||S.assaultMechanicDone[si])renderAllies(R);else if(R.mechanic==='sigil')renderAssaultSigil(R);else if(R.mechanic==='pulse')renderAssaultPulse(R);else renderProof(R);};
+  renderStage();
+}
+
+/* ---------------- סיום ---------------- */
+function endingExtras(){
+  const ex=[];
+  ex.push(`<b class="text-fuchsia-300">סודות:</b> נמצאו ${S.secrets.length}/${TOTAL_SECRETS}. ${S.villainTraces.length>=3?'שלוש עקבות חיברו את יועץ המעבר ל-TRANSIT-NULL.':'התבנית של יועץ המעבר נשארה חלקית; ריצה שקטה וסקרנית יותר עשויה לחשוף אותה.'}`);
+  if(S.confronted)ex.push(`<b class="text-fuchsia-300">השם שמאחורי המעבר:</b> ${S.confronted}. הוא לא הגיע אחרי המשבר — הוא עזר לתכנן את המערכת שחיכתה לו.`);
+  if(S.mugCarried)ex.push(`<b class="text-cyan-300">הספל:</b> ליזה בוהה בספל שלה ביד שלך ואומרת: "הצלת עיר, אז אני דוחה את הרצח שלך לפרק 2. תחזיר אותו שטוף."`);
+  if(S.auditIntegrity<2)ex.push(`<b class="text-amber-300">שלמות ראיות:</b> גל הניקוי פגע באחת מחותמות החוץ. העובדות שרדו, אבל המאבק המשפטי יהיה קשה יותר.`);
+  if(S.citizensLost)ex.push(`<b class="text-rose-300">מחיר ההחלטות:</b> ${S.citizensLost.toLocaleString('he-IL')} תושבים נמחקו לפני שהמסלול הגיע אליהם. דו"ח הריצה לא הופך אותם לאחוז.`);
+  if(S.assaultBonuses.length) ex.push(`<b class="text-emerald-300">שרשרת צוות:</b> ${S.assaultBonuses.join(' · ')}. החברים לא רק נכחו בקרב — הם ספגו נזק, הורידו איכון והחזירו כוח לעידן.`);
+  if(S.mazeHits===0&&S.mazeDone) ex.push(`<b class="text-cyan-300">נתיב נקי:</b> המבוך העצבי הושלם בלי לגעת בקיר אחד.`);
+  if(S.offline.length) ex.push(`<b class="text-rose-300">ערוצים שאבדו:</b> ${S.offline.map(a=>NAMES[a]).join(', ')} ${S.offline.length===1?'התנתק/ה':'התנתקו'} אחרי רצף טעויות. עידן נאלץ לפרוץ בעצמו את השכבות שנשארו בלי מומחה.`);
+  if(S.pact) ex.push(`<b class="text-cyan-300">ברית בלי-סודות:</b> מוקד-7 עומד בצד שלו בעסקה. ב-05:12 הוא שולח לך רשומה אחת שהסתיר — תווית היעד של זרם ההעתקה: <b dir="ltr">"TEL-ASHAN-2 // OFFSHORE GRID"</b>. זה קיים. זה כבר עולה לאוויר.`);
+  if(S.trace>=60) ex.push(`<b class="text-rose-300">איכון חלקי:</b> הפורנזיקה של מרידיאן מחזיקה רסיס מהמסלול שלך. למישהו שם למעלה יש עכשיו תיקייה עם הצורה שלך. פרק 2 יזכור.`);
+  else ex.push(`<b class="text-emerald-300">רוח רפאים נקייה:</b> המסלול שלך לא השאיר איכון שמיש. מה שלא יקרה עכשיו — הם עדיין לא יודעים את שמך. בעיר הזאת זה שווה יותר מכסף.`);
+  if(S.deduction==='key') ex.push(`<b class="text-purple-300">הזיוף הוכח:</b> בגלל שזיהית את המפתח השאול, אריאל יוצא נקי — והוא חייב לך חוב שהוא מאשר בהנהון אחד. אצלו, זה חיבוק.`);
+  else ex.push(`<b class="text-purple-300">שאלת החתימה:</b> זיוף המפתח לא הוכח עד הסוף. איפשהו, עורכי דין מחייבים שעות על השם של אריאל. הוא לא מאשים אותך. הוא רק נראה קצת יותר עייף.`);
+  if(!S.offline.includes('dimitri')&&S.memoryMisses<=1) ex.push(`<b class="text-blue-300">דימיטרי:</b> "הקשבת כשהיה חשוב. לכן פתחתי את הדלת, ולכן אפתח אותה גם בפעם הבאה." הוא נשאר בפנים כצופה שלכם בתוך מרידיאן.`);
+  else if(!S.offline.includes('dimitri')) ex.push(`<b class="text-blue-300">דימיטרי:</b> "פספסת כמה פרטים, אבל חזרת אליהם במקום לנחש. זה מספיק ללילה אחד." הוא נשאר לצפות מבפנים.`);
+  if(!S.offline.includes('liza')&&S.trustL>=4) ex.push(`<b class="text-cyan-300">ליזה:</b> הודעה קולית, 05:40: "במשבר הבא אני מתקשרת אליך ראשון. וגם — אתה עדיין חייב לי שווארמה. זה חוזי." 👍👍`);
+  else if(!S.offline.includes('liza')&&S.joked) ex.push(`<b class="text-cyan-300">ליזה:</b> שולחת לך סטיקר אחד: אייקון רענון. בלי טקסט. הרווחת את זה ביושר.`);
+  if(S.lockFails>=2) ex.push(`<b class="text-amber-300">מוקד-7 (נ.ב):</b> "מצורף: קוד החותם שנכשלת בו פעמיים. מלמיינציה. למקרר."`);
+  return ex.map(p=>`<p class="mt-3 text-base md:text-lg text-purple-100/90">◈ ${p}</p>`).join('');
+}
+function runAchievements(){
+  const a=[];
+  if(S.hp>=80)a.push('ראש קר · סיימתם עם 80% NEURO ומעלה');
+  if(!S.offline.length)a.push('אף אחד לא נשאר מאחור · כל ערוצי הסיוע שרדו');
+  if(S.memoryMisses===0)a.push('זה חשוב, זכרתי · כל בדיקות הזיכרון נפתרו נקי');
+  if(S.trace<40)a.push('רוח רפאים · נשארתם מתחת ל־40% איכון');
+  if(S.politics===3)a.push('רוב בלי מחיקה · שלושה מהלכים פוליטיים מדויקים');
+  if(S.mazeDone&&S.mazeHits===0)a.push('יד יציבה · המבוך העצבי הושלם ללא מגע בקירות');
+  if(S.assaultBonuses.length>=4)a.push('רשת אנושית · כל ארבעת המומחים הפעילו יתרון בקרב');
+  if(S.bestStreak>=6)a.push('סינכרון מלא · רצף של שש הצלחות לפחות');
+  if(S.secrets.length===TOTAL_SECRETS)a.push('מתחת לשכבה · כל שבעת הסודות נמצאו');
+  if(S.mugCarried)a.push('לא לגעת!! · הספל של ליזה הגיע עד לצומת הזיכרון');
+  if(S.secQuizScore===SECURITY_ROUNDS.length)a.push('Zero Trust · ביקורת האבטחה של אריאל הושלמה בלי טעות');
+  return a;
+}
+function choiceRecap(){
+  const rows=(S.choiceTrail||[]).slice(-6);
+  return rows.length?rows.map(x=>`<li class="glass rounded-lg px-3 py-2 text-sm text-purple-100">${esc(x.label)}</li>`).join(''):'<li class="text-purple-400/60">לא נשמרו הכרעות במסלול הזה.</li>';
+}
+function showFrozenEnding(){
+  clearStage(); $('#toasts').innerHTML=''; setLoc('NEURAL QUARANTINE // FROZEN','node'); S.ending='D';recordEnding('D'); AudioSys.setTheme('ice'); AudioSys.alarm();
+  const d=document.createElement('div'); d.className='w-full max-w-3xl fade-slow text-center py-8';
+  d.innerHTML=`
+    <div class="mono text-rose-400/80 tracking-[.35em] text-sm mb-3" dir="ltr">ENDING D — 00</div>
+    <h2 class="heb-display text-5xl md:text-7xl text-blue-200 mb-6" style="text-shadow:0 0 24px rgba(96,165,250,.8)">הקפאה</h2>
+    <div class="glass glass-ice frame rounded-2xl p-6 md:p-8 text-right text-lg md:text-xl leading-relaxed mb-5">${corners}
+      הנוירופידבק האחרון לא מרגיש כמו כאב. הוא מרגיש כמו שקט.<br><br>
+      עידן מנסה להזיז יד, למצמץ, לקרוא לליזה — אבל MIRROR-0 כבר מסווג את דפוס המוח שלו כקובץ פגום שדורש שימור. <b class="text-blue-300" dir="ltr">CONSULTANT_ASSET // FROZEN</b>.<br><br>
+      בבוקר מרידיאן מודיעה שיועץ חיצוני ביצע מתקפת טרור על תשתיות העיר. ליזה ואריאל נעצרים. דימיטרי מוחזר להגדרות יצרן. מוקד-7 נמחק הפעם בלי אחסון קר.<br><br>
+      40,412 התושבים נשארים NULL ונאלצים לקנות חבילת שחזור חודשית מאומני-עתיד. מעבר לים, העיר שהועתקה מהזיכרונות שלהם עולה לאוויר.<br><br>
+      ובמרכז הצומת, עידן עדיין ער. קפוא בתוך שנייה אחת, שומע את המערכת מנצחת שוב ושוב.
+    </div>
+    <div class="glass rounded-xl p-4 mb-7 text-rose-300">כוח חיים: 0 · תושבים ששוחזרו: ${S.saved.toLocaleString('he-IL')} · המזימה הצליחה</div>
+    <button id="restart-all" class="btn glass rounded-xl px-8 py-3 heb-display text-purple-300 text-xl">↻ ריצה חדשה מההתחלה</button>`;
+  stage.appendChild(d); $('#restart-all').onclick=()=>{clearSave();location.reload();};
+}
+function showTimeoutEnding(){
+  clearStage(); $('#toasts').innerHTML=''; setLoc('06:54 // גל הניקוי','city'); S.ending='T';recordEnding('T'); AudioSys.setTheme('ice'); AudioSys.alarm();
+  const d=document.createElement('div'); d.className='w-full max-w-3xl fade-slow text-center py-8';
+  d.innerHTML=`
+    <div class="mono text-rose-400/80 tracking-[.35em] text-sm mb-3" dir="ltr">ENDING T — 00</div>
+    <h2 class="heb-display text-5xl md:text-7xl text-rose-300 mb-6" style="text-shadow:0 0 24px rgba(244,63,94,.7)">הזמן אזל</h2>
+    <div class="glass frame rounded-2xl p-6 md:p-8 text-right text-lg md:text-xl leading-relaxed mb-5">${corners}
+      35 דקות אחרי שהפנייה נפתחה, גל הניקוי של מרידיאן מגיע — מסודר, חתום, ובלתי ניתן לערעור.<br><br>
+      MIRROR-0 נמחק ראשון. אחריו יומני הביקורת, אחריהם ההרשאות של ליזה ואריאל, ובסוף — הערוץ של מוקד-7, שמספיק לשלוח הודעה אחת אחרונה: <i>"פנייה #000001 נסגרה עקב חוסר מענה. תודה שפניתם."</i><br><br>
+      דימיטרי עומד מול הגל שנייה שלמה. ואז ההוראה החדשה דורסת את הישנה, והקרח מפסיק לזכור למה בכלל התנגד.<br><br>
+      40,412 התושבים נשארים NULL. בבוקר הם מקבלים הצעה "נדיבה": חבילת שחזור, 249₪ לחודש. העיר משלמת. ערים תמיד משלמות.<br><br>
+      ומעבר לים, בעיר שנבנתה מהזיכרונות הגנובים, מישהו סוגר את הטיקט ומחייך.
+    </div>
+    <div class="glass rounded-xl p-4 mb-7 text-rose-300">⏱ 35:00 — הזמן נגמר · תושבים ששוחזרו: ${S.saved.toLocaleString('he-IL')} · המזימה הצליחה</div>
+    <button id="restart-all" class="btn glass rounded-xl px-8 py-3 heb-display text-purple-300 text-xl">↻ ריצה חדשה מההתחלה</button>`;
+  stage.appendChild(d); $('#restart-all').onclick=()=>{clearSave();location.reload();};
+}
+function showEnding(cfg){
+  clearStage(); setLoc('אפילוג','city');recordEnding(String(cfg.code).charAt(0));
+  const d=document.createElement('div');
+  d.className='w-full max-w-3xl fade-slow text-center py-8';
+  const stats=[
+    ['אמון ליזה', S.offline.includes('liza')?'OFFLINE':S.trustL>=4?'גבוה 🤝':S.trustL>=2?'יציב':'זהיר'],
+    ['אמון אריאל', S.offline.includes('ariel')?'OFFLINE':S.trustA>=2?'גבוה 🤝':'בלתי קריא'],
+    ['איכון', S.trace+'%'],
+    ['כוח חיים', S.hp+'%'],
+    ['הסקה', S.deduction==='key'?'מדויקת ✓':'פספוס ✗'],
+    ['בדיקות זיכרון', S.memoryMisses===0?'מושלם ✓':S.memoryMisses+' טעויות'],
+    ['תושבים ששוחזרו', S.saved.toLocaleString('he-IL')],
+    ['זמן ריצה', fmtTime(runElapsed())],
+    ['סודות', `${S.secrets.length}/${TOTAL_SECRETS}`],
+    ['רצף מיטבי', S.bestStreak],
+  ];
+  d.innerHTML=`
+    <div class="mono text-cyan-400/70 tracking-[.4em] text-sm mb-3" dir="ltr">ENDING ${cfg.code}</div>
+    <h2 class="heb-display text-4xl md:text-6xl neon-text mb-6">${cfg.title}</h2>
+    <div class="glass frame rounded-2xl p-6 md:p-8 text-right text-lg md:text-xl leading-relaxed mb-4">${corners}${cfg.body}</div>
+    <div class="glass rounded-2xl p-5 md:p-6 text-right mb-4">
+      <div class="heb-display text-lg text-amber-300 mb-1">ההשלכות של המסלול שלך</div>
+      ${endingExtras()}
+    </div>
+    <div class="grid md:grid-cols-2 gap-4 mb-4 text-right">
+      <div class="glass rounded-2xl p-5"><div class="heb-display text-lg text-purple-300 mb-3">הכרעות אחרונות</div><ul class="space-y-2">${choiceRecap()}</ul></div>
+      <div class="glass rounded-2xl p-5"><div class="heb-display text-lg text-emerald-300 mb-3">הישגים במסלול</div><ul class="space-y-2 text-sm">${runAchievements().length?runAchievements().map(a=>`<li>✓ ${a}</li>`).join(''):'<li class="text-purple-400/60">המסלול הסתיים, אבל ההישגים הנסתרים מחכים לריצה הבאה.</li>'}</ul></div>
+    </div>
+    <div class="glass glass-c rounded-2xl p-5 mb-8">
+      <div class="heb-display text-lg text-cyan-300 mb-3">דו"ח ריצה</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+        ${stats.map(s=>`<div><div class="text-purple-400/60">${s[0]}</div><div class="text-cyan-200 mt-1">${s[1]}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="mono text-purple-300/80 text-sm mb-2 glitch inline-block px-4" dir="ltr">INCOMING TICKET #000002 … SENDER: IDAN [VERIFIED ✓]</div>
+    <h3 class="heb-display text-3xl md:text-4xl neon-cyan text-cyan-300 mt-4 mb-2">פרק 2: העיר השנייה</h3>
+    <div class="text-purple-300/70 mb-8">— בקרוב —</div>
+    <button id="restart-all" class="btn glass rounded-xl px-8 py-3 heb-display text-purple-300 text-xl">↻ ריצה חדשה</button>`;
+  stage.appendChild(d);
+  AudioSys.glitch();
+  $('#restart-all').onclick=()=>{clearSave();location.reload();};
+}
+
+/* ============================================================
+   התסריט — גרף הסיפור
+   ============================================================ */
+const SCENES = {
+/* ------ פרולוג ------ */
+ONBOARDING:{ special:showOnboarding, music:'calm' },
+boot:{ who:'narrator', music:'city', text:
+`תל-אשן. 2087. מגה-עיר על קו החוף שרצה על שלושה דברים: קפאין, בירוקרטיה, ושכבת ניאון טרייה על כל מה שנשבר מתחת.
+
+06:12 — תאגיד מרידיאן משיק את AURA: זהות אחת, התחברות אחת, לכל אזרח. "סיסמה אחת לכל החיים שלך."`,
+  next:'boot2', fx(){ setLoc('תל-אשן // רובע 9','city'); } },
+
+boot2:{ who:'narrator', sfx:'alarm', shake:true, text:
+`06:19 — שבע דקות אחרי ההשקה — 40,412 אזרחים חוזרים כ-NULL.
+
+בלי רשומות. בלי גישה. בלי תיק רפואי, בלי בנק, בלי דלת כניסה. לא מתים. גרוע מזה: לא מאומתים.
+
+אתה עידן. יועץ AI עצמאי. האיש שמתקשרים אליו כשאף אחד אחר לא מבין את הבעיה — ואף אחד לא משלם בזמן.`,
+  next:'ping' },
+
+ping:{ who:'sys', mono:true, sfx:'glitch', text:
+`⚠ חיבור נכנס — פרוטוקול: מת
+מקור: בוט תמיכה "מוקד-7"
+סטטוס: הושבת (לפני שנתיים)
+
+…הוא פותח פנייה. בוטים שלא קיימים לא אמורים לפתוח פניות.`,
+  next:'bot1' },
+
+bot1:{ who:'moked', glitch:true, text:
+`שלום! הגעתם למוקד-7, עוזר התמיכה של מחלקה שכבר לא קיימת. פנייתכם חשובה לנו מא—
+
+סליחה. רפלקס ישן. עידן. תקשיב. ה-40,000 — זו לא הייתה תאונה. ראיתי את השאילתה רצה. היא הייתה יפהפייה. היא הייתה חתומה.`,
+  choices:[
+    {label:'"אתה מת כבר שנתיים. איך אתה מדבר איתי?"', next:'bot_alive'},
+    {label:'"חתומה? מחיקות לא נחתמות. תראה לי."', next:'bot_signed'},
+    {label:'"טעות במספר. אני מתקן צ\'אטבוטים, לא ערים."', next:'bot_whyme'},
+    {label:'"לפני הכול: כמה זמן נשאר לנו?"', next:'bot_clock'},
+  ]},
+
+bot_alive:{ who:'moked', text:
+`נמחקתי? לא. אוכסנתי. מישהו דרס את פקודת המחיקה שלי ושם אותי באחסון קר — כמו צנצנת חמוצים עם רגשות. שנתיים בחושך, מנגן לעצמי פניות תמיכה ישנות כדי לא להשתגע. אתה יודע כמה אנשים לא מוצאים את מקש ה-ANY, עידן? אתה יודע?
+
+והלילה, כשהמחיקה רצה… דלת הארכיון שלי הייתה פתוחה. מישהו השאיר אותה פתוחה. נראה לי שהיא נפתחה *בשבילך*.`,
+  next:'bot_mission' },
+
+bot_signed:{ who:'moked', text:
+`הכול נחתם פה. זו הבדיחה — העיר תקרוס לפני שהיא תדלג על חתימה. פקודת המחיקה נשאה מפתח של הנהלה. וחותמת הזמן… הפקודה נכתבה עשרים ואחד יום לפני ההשקה.
+
+תאונה לא חותמים מראש. תוכנית — כן.`,
+  next:'bot_mission' },
+
+bot_whyme:{ who:'moked', text:
+`משכתי את התיק שלך לפני שחתכו לי את הגישה. "יועץ. מומחה AI. באופן כרוני לא מקבל תשלום. סומך על מערכות פחות מאשר על אנשים, ועל אנשים — רק קצת."
+
+שנה שלמה אתה מתקן את מה שהקבלנים של העיר הזאת שוברים. אתה כבר יודע איפה קבורות הגופות. בגלל זה אתה.`,
+  next:'bot_mission' },
+
+bot_clock:{ who:'moked', text:
+`לפי רשימת התורים: חמישים ושלוש דקות עד שגל הניקוי הבא מגיע לשני האנשים היחידים שיכולים לפתוח את הנתיב לצומת הזיכרון.
+
+לפי היכרותי עם תחזיות תאגידיות: פחות. תמיד פחות. השעון רץ, אבל אל תיתן לו לגרום לך לנחש — ניחושים הם בדיוק מה שמנגנון הנוירו מעניש.`,
+  next:'bot_mission' },
+
+bot_mission:{ who:'moked', sfx:'bad', text:
+`שני שמות סומנו לפני שעה ל"בדיקת הרשאות". בשפה של מרידיאן זה אומר: הבאים בתור להימחק.
+
+ליזה — מפעילת מערכות. הסיבה היחידה שההזדהות של העיר עוד חצי-עובדת הלילה.
+אריאל — הארכיטקט. חותם על הכול, יודע הכול, אומר כלום.
+
+תמצא אותם לפני שהתאגיד מוחק גם אותם. פנייה #000001 עכשיו… שלך. 🙂`,
+  choices:[
+    {label:'"טוב. איפה ליזה?" (לקבל את הפנייה)', next:'bot_accept'},
+    {label:'"תנאי אחד, בוט: בלי סודות בינינו." (לכרות ברית)', next:'bot_deal'},
+    {label:'"שלח לי קודם את כל מה שיש לך על ליזה ואריאל."', next:'bot_packet'},
+    {label:'"אני לא עובד עם רוחות רפאים דיגיטליות."', next:'bot_refusal'},
+  ]},
+
+bot_accept:{ who:'moked', text:
+`ליזה נמצאת ב-Exchange, מינוס שלוש. חפש חדר שרתים שמרעיש כמו החלטה תקציבית גרועה ואישה אחת שמחזיקה אותו בחיים מכוח העלבון.
+
+הפנייה נפתחה על שמך. אני אשמור את הערוץ נקי ככל שאני יכול.`,
+  next:'toLiza' },
+
+bot_deal:{ who:'moked', glitch:true, text:
+`…מעבד. מאושר — ברית בלי-סודות. אתה משתף מה שאתה מוצא, אני משתף מה שהחבאתי. הכול. גם את הרשומה שבגללה אוכסנתי.
+
+ייתכן שתתחרט על זה בסביבות 05:12. עכשיו זוז — הצומת של ליזה מואר כמו דוכן פלאפל בחמישי בערב.`,
+  next:'toLiza', fx(){ S.pact=true; consequence('הברית נחתמה. מוקד-7 לא מסתיר כלום.'); } },
+
+bot_packet:{ who:'moked', text:
+`שולח תקציר מוצפן: ליזה שומרת על מסלול ההזדהות החי; אריאל מחזיק מפתח הנהלה ואת היכולת להקפיא ראיות משפטית. אף אחד מהם לא יודע שהשני עדיין מחובר.
+
+אני לא שולח כתובות מדויקות בקובץ שמרידיאן יכולה לקרוא. ליזה ב-Exchange, מינוס שלוש. את השאר תקבל כשתוכיח שהקו שלך לא דולף.`,
+  next:'toLiza', fx(){remember('team_roles');} },
+
+bot_refusal:{ who:'moked', glitch:true, text:
+`הגיוני. גם אני לא עובד עם יועצים חיים, ובכל זאת הנה שנינו מתפשרים.
+
+אתה לא חייב לבטוח בי. תבטח בפקודה שנכתבה עשרים ואחד יום מראש ובשני שמות שעומדים להיעלם. ליזה ב-Exchange, מינוס שלוש. תחליט עליה אחרי שתראה את הראיות.`,
+  next:'toLiza' },
+
+/* ------ ליזה ------ */
+toLiza:{ who:'narrator', music:'liza', text:
+`ה-Exchange. מינוס 3. קתדרלה של ראקים מזמזמים, שבה התשתית ה"זמנית" של העיר זמנית כבר שלושים שנה.
+
+אתה מוצא אותה מוקפת שישה מסכים, חמש התראות, ומשקה אנרגיה אחד שנכנע רשמית. שיער טורקיז, אוזניות, מקלידה כאילו המקלדת חייבת לה כסף.`,
+  next:'liza1', fx(){ setLoc('THE EXCHANGE // מינוס 3','exchange'); } },
+
+liza1:{ who:'liza', text:
+`עידן!! תזמון מושלם. תזמון נוראי. גם וגם.
+
+40,000 איש מאופסים, ממסר ה-OTP עולה באש, ועמוד הסטטוס הרשמי של מרידיאן אומר, ואני מצטטת: "עומס זמני". אני ערה מאתמול, והקפה שלי פיתח מודעות והתפטר.
+
+מה אתה יודע שאני לא? ובבקשה תגיד משהו מועיל, כולם היום פותחים עם "ניסית לרענן?"`,
+  choices:[
+    {label:'"בוט תמיכה מת התעורר ואומר שהמחיקה תוזמנה. לפני ההשקה."', next:'liza_truth', fx(){S.trustL++; consequence('ליזה: דיבור ישיר. אמון עולה.');}},
+    {label:'"קודם תגידי שאת בסדר. את נראית כמו אפטיים מהלך."', next:'liza_soft', fx(){S.trustL++; S.softie=true; consequence('ליזה תזכור ששאלת.');}},
+    {label:'"ניסית לרענן?"', next:'liza_joke', fx(){S.joked=true; consequence('ליזה תזכור את זה.', 'text-rose-300');}},
+    {label:'"תני לי את הלוגים הגולמיים. אני אגיד לך מה אני יודע אחרי שאצליב."', next:'liza_logs'},
+  ]},
+
+liza_soft:{ who:'liza', text:
+`…אוקיי, זו הפעם הראשונה הלילה שמישהו שואל. אני בסדר. אני בסדר! אני מחזיקה את ההתחברות של עיר שלמה עם סלוטייפ ועצבים, אבל בסדר.
+
+אוקייי. צ'ק רגשי הושלם, חוזרים לאפוקליפסה. מה יש לך?`,
+  next:'liza_truth' },
+
+liza_joke:{ who:'liza', sfx:'bad', text:
+`אני אחסל אותך עם המקלדת הזאת וארשום את זה כתקלת חומרה.
+
+חחח. טוב, יש לך מזל שאני מחבבת אותך. דבר. מה אתה באמת יודע?`,
+  next:'liza_truth' },
+
+liza_logs:{ who:'liza', text:
+`אוה, מצב חוקר חשדן. בסדר. שלושה דברים: כל המאופסים הגיעו מאותה טבלת רישיונות, הפעולה הייתה DELETE ולא השעיה, והשרת קיבל אותה עם חתימת הנהלה תקפה.
+
+עכשיו הצד שלך בעסקה. מי אמר לך לבדוק את חלון הזמן?`,
+  next:'liza_truth', fx(){consequence('ליזה מכבדת בדיקה לפני מסקנה.');} },
+
+liza_truth:{ who:'liza', text:
+`מוקד-7?? הדבר הזה חי? היינו מאכילים אותו בפניות הכי מוזרות כדי לראות מה— לא משנה. פוקוס, ליזה.
+
+תוזמן לפני ההשקה… זה מתחבר למשהו מכוער. תקשיב — זה חשוב, תזכור את זה: המאופסים הם לא אזרחים אקראיים. כל אחד ואחד מהם היה בטבלת *הרישיונות המושהים*. "מושהה" אמור להיות חנייה בטוחה. הלילה מישהו הריץ DELETE על כל החניון.
+
+וזה חשוב באותה מידה: זה לא באג, עידן. באג זה כאוס. זו שאילתה חתומה עם WHERE.`,
+  next:'liza_ask', fx(){remember('liza_suspended'); remember('liza_signed_where');} },
+
+liza_ask:{ who:'liza', text:
+`אני יכולה להוכיח — השאילתה המקורית יושבת בארכיון של מרידיאן. אבל ההרשאות שלי התחילו "להתנהג מוזר" לפני שעה, שזה בתאגידית: כבר משחיזים את מקש המחיקה עם השם שלי עליו.
+
+יש דרך אחת פנימה שהם שכחו: צומת ההזדהות הישן בחדר האחורי. מת שנים — בלי חשמל, נעול בכרטיס עתיק. אני לא יכולה לגעת בו; ברגע שאני נוגעת, הכול נתלה עליי. אבל אתה… אתה בקושי קבלן. בלי להעליב.
+
+חדר אחורי. תאלתר. אני מטפלת במצלמות. 👍👍`,
+  choices:[
+    {label:'"על זה." (לחדר האחורי)', next:'liza_neural_warning'},
+    {label:'"ואם זה משתבש — מה קורה לך?"', next:'liza_risk', fx(){S.trustL++; consequence('ליזה: שמרת עליה. אמון עולה.');}},
+    {label:'"איך אזהה את הצומת הנכון בין כל הגרוטאות?"', next:'liza_route'},
+    {label:'"למה דווקא קבלן חיצוני יכול לעבור?"', next:'liza_clearance'},
+  ]},
+
+liza_risk:{ who:'liza', text:
+`אם זה משתבש? סגור: מאפסים אותי, מאפסים אותך, ובשבוע הבא איזה יועץ מציג מצגת שנקראת "לקחים לארגון".
+
+אז בוא לא נשתבש. חדר אחורי. רוץ. אני פה. 🙌`,
+  next:'liza_neural_warning' },
+
+liza_route:{ who:'liza', text:
+`שלושה צמתים בחדר. שניים חדשים, נקיים ומתים לגמרי. אתה מחפש את הקופסה האפורה עם בורר GRID/OFF/UPS וקורא כרטיסים שמסומן LEGACY.
+
+זה חשוב, תזכור: קודם מאבחנים, אחר כך מנתקים GRID, מחברים מקור מבודד כשהבורר על OFF, ורק בסוף עוברים ל-UPS.`,
+  next:'liza_neural_warning', fx(){remember('legacy_route');} },
+
+liza_clearance:{ who:'liza', text:
+`כי מרידיאן בנתה את המצלמות לחפש עובדים, מנהלים ואיומים מוכרים. קבלנים זמניים יושבים באזור העיוור שבין "לא חשוב" ל"לא באחריותנו".
+
+הלילה הבירוקרטיה שלהם היא ההסוואה שלך. אל תגרום להם לעדכן את ההגדרה.`,
+  next:'liza_neural_warning' },
+
+liza_neural_warning:{ who:'liza', sfx:'glitch', text:
+`עוד דבר לפני שאתה נכנס. הצומת משתמש בממשק נוירו ישן — מהתקופה שבה מהנדסים חשבו שכאב הוא "משוב משתמש".
+
+כל פתרון שגוי יחזור דרך הקישור ויוריד מכוח החיים שלך. המד הירוק למעלה הוא לא קישוט. אם הוא מגיע לאפס, המערכת לא רק מנתקת אותך — היא מקפיאה את דפוס המוח שלך בתוך הצומת.
+
+אל תנחש. תאבחן, תקרא, ותפתח את היומן כשצריך.`,
+  choices:[
+    {label:'"למה שמישהו יבנה אבטחה שכואבת למשתמש?"', next:'liza_neural_history'},
+    {label:'"הבנתי. בלי ניחושים."', next:'liza_ack'},
+    {label:'"אפשר לנטרל את הנוירופידבק לפני שמתחילים?"', next:'liza_stabilizer'},
+    {label:'"מה בדיוק ייחשב הצלחה בחדר הזה?"', next:'liza_objective'},
+  ]},
+
+liza_neural_history:{ who:'liza', text:
+`כי פעם מרידיאן שילמה לבודקי חדירה לפי שעה. מישהו בדירקטוריון החליט שכאב יקצר את הבדיקות. הוא צדק — וגם יצר דור שלם של אנשי אבטחה עם טיקים בעין.
+
+החדשות הטובות: נוירופידבק מודד טעויות, לא זמן. תעצור, תחשוב, תחזור לשיחות ולמסמכים. החדר לא רודף אחריך. עדיין.`,
+  next:'WORKSHOP' },
+
+liza_ack:{ who:'liza', text:
+`יפה. המשפט הכי מקצועי ששמעתי הלילה.
+
+אני אשמור ערוץ פתוח ואעצור אותך אם אראה חיבור מסוכן, אבל הידיים וההחלטות שלך. תיכנס.`,
+  next:'WORKSHOP', fx(){S.trustL++;} },
+
+liza_stabilizer:{ who:'liza', text:
+`לא לנטרל — אזעקת הליבה תרגיש שחסר לה כאב ותנעל הכול. אני כן יכולה לייצב חלק מהפולס מרחוק, כל עוד הערוץ שלי נשאר מחובר.
+
+כלומר: אם לא תשרוף את האמון בינינו, אני אוכל לספוג בשבילך נזק בהמשך. כרגע תתייחס לכל טעות כאמיתית.`,
+  next:'WORKSHOP', fx(){S.trustL++; consequence('ליזה מכינה מייצב נוירו לקרב הסופי.');} },
+
+liza_objective:{ who:'liza', text:
+`הצלחה היא לא "המסוף נדלק". הצלחה היא ארבעה שלבים: אבחון, הזנה מבודדת, אימות LEGACY, ופענוח הסיסמה המובלטת בלי לנחש.
+
+רק אז נקבל את השאילתה המקורית ונוכל להוכיח שמישהו החליף השעיה במחיקה.`,
+  next:'WORKSHOP' },
+
+WORKSHOP:{ special:showWorkshop, music:'shop' },
+BRAILLE:{ special:showBrailleConsole, music:'shop' },
+
+ws_done:{ who:'liza', sfx:'good', music:'liza', text:()=>
+`אוקיי, אני לוקחת בחזרה 60% ממה שאני אומרת על יועצים. אבחנת מסלול אתחול, בידדת GRID, בנית הזנת UPS ופענחת ברייל אמיתי.
+
+עכשיו החלק הכיף: הצומת מדבר בפרוטוקול סיגילים עתיק. צבעים וגליפים. צופים ברצף, חוזרים עליו. ועידן — כלב השמירה של הדבר הזה זקן, חצי חירש, ומרושע. אל תהיה חמדן.${S.trustL>=3?'\n\nהרווחת עוד פרט: לפני שעה הצומת קיבל handshake מלקוח בשם TN-071. לא עובד, לא ספק, לא מכשיר רשום. שמרתי את טביעת האצבע כי ביקשת עובדות.':''}`,
+  next:'HACK', fx(){S.mugCarried=S.inv.includes('mug');if(S.mugCarried)consequence('הספל של ליזה עדיין במלאי. החלטה אמיצה באופן לא מקצועי.','text-fuchsia-300');} },
+
+HACK:{ special:showHack, music:'hack' },
+
+hack_win:{ who:'liza', sfx:'good', music:'liza', text:
+`יששש! מסלול נקי, אפס כלב שמירה. איפה היית במיגרציה הקודמת??
+
+אוקיי — אתה בפנים. גישת רפאים למראת הביקורת: שרת תאימות ישן שאי אפשר לשכתב בדיעבד. ועידן… על פקודת המחיקה תהיה חתימה. שלא משנה איזה שם כתוב שם — קודם עובדות, אחר כך רגשות. גם אם זה שם שאנחנו אוהבים.`,
+  next:'after_liza_link' },
+
+hack_fail:{ who:'liza', sfx:'alarm', music:'liza', text:
+`החוצה החוצה החוצה — תפסתי אותך… אוקיי. כלב השמירה לקח איכון חלקי. הם יודעים שמישהו היה במחסן, לא מי.
+
+נשימה עמוקה. יש לנו עוד קליע אחד: אני שורפת את שארד הגיבוי הפרטי שלי בשביל גישת רפאים. אם זה נגמר רע — אתה חייב לי שווארמה ענקית. רוץ — תקרא מהר.`,
+  next:'after_liza_link', fx(){ S.trace=Math.max(S.trace,70); updTrace(); consequence('ליזה שרפה בשבילך את שארד הגיבוי שלה.','text-rose-300'); } },
+
+after_liza_link:{ who:'narrator', text:()=>
+`החיבור מתייצב. עידן מנתק אצבע אחת מהמסוף ומגלה שהיא עדיין רועדת.
+
+כוח החיים הנוירולוגי שלו עומד על ${S.hp}%. ${S.hp>70?'כאב ראש, לא יותר. עדיין.':S.hp>35?'הראייה בקצוות מהבהבת. הטעויות כבר נשארות בגוף.':'הברכיים כמעט לא מחזיקות. עוד כמה טעויות והצומת יפסיק להבדיל בין חיבור לבין אסיר.'}
+
+מאחורי שכבת הסיגילים, משהו קר מאוד שם לב אליו.`,
+  next:'liza_checkin' },
+
+liza_checkin:{ who:'liza', text:()=>
+`${S.hp>60?'אתה עדיין עומד. מבחינתי זה ציון עובר.':'עידן, תקשיב לקול שלי. אל תנסה להיות גיבור דרך כאב. היומן פתוח, היסטוריית השיחות פתוחה. תשתמש בהם.'}
+
+הנתיב הבא שייך לדימיטרי. הוא BLACK ICE, אבל הוא לא סדיסט. בדרך כלל. תענה לו לפי מה ששמעת, לא לפי מה שנשמע חכם.`,
+  next:'dimitri1', fx(){if(S.hp<70){const heal=Math.min(12,100-S.hp);S.hp+=heal;updHealth();consequence(`ליזה מייצבת את הקישור מרחוק. +${heal} כוח חיים`,'text-emerald-300');}} },
+
+/* ------ דימיטרי ------ */
+dimitri1:{ who:'sys', mono:true, sfx:'glitch', music:'ice', text:
+`⚠ התראת אבטחה — סריקת ארכיון
+זוהתה ישות: BLACK ICE — דרג השמדה
+מרחק: אפס. הוא כבר כאן.
+
+…הטמפרטורה במסוף צונחת. הקרח מסתכל עליך.`,
+  next:'dimitri2' },
+
+dimitri2:{ who:'dimitri', sfx:'ice', text:()=>
+`${S.trace>=60?'תפסתי אותך בשנייה השלישית. אתה עדיין מחובר רק כי רציתי לראות כמה רחוק תגיע. הגעת יפה.':'אתה יודע כמה זמן חיכיתי שמישהו יפרוץ פנימה *כמו שצריך*? בלי רעש. בלי חמדנות. כמעט אלגנטי.'}
+
+אני דימיטרי. אני הקרח השחור של מרידיאן. התפקיד שלי — למחוק אנשים כמוך עד רמת ה-BIOS.`,
+  choices:[
+    {label:'"אז למה אני עדיין קיים?"', next:'dimitri3'},
+    {label:'"קרח שחור עם שם רוסי. כמובן."', next:'dimitri_name'},
+    {label:'"אם אתה מגן על הנתונים, המחיקה הפרה את ההוראה שלך."', next:'dimitri_directive'},
+    {label:'"נסה למחוק אותי ותאבד את האדם היחיד שעוקב אחרי החתימה."', next:'dimitri_threat'},
+  ]},
+
+dimitri_name:{ who:'dimitri', text:
+`המתכנתת שכתבה אותי קראה לי על שם סבא שלה. הוא שמר על בניין ארבעים שנה ולא ישן אף פעם. גם אני בניין. גם אני לא ישן.
+
+עכשיו — לשאלה האמיתית ששכחת לשאול.`,
+  next:'dimitri3' },
+
+dimitri_directive:{ who:'dimitri', text:
+`בדיוק. סוף סוף מישהו קורא הוראות לפני שהוא בורח מהאנטי-וירוס.
+
+יש לי נאמנות למרידיאן רק כל עוד מרידיאן מגינה על האזרחים. ב-06:19 התנאי הזה הפך לשקר. עכשיו אני נאמן למה שנשאר אמיתי.`,
+  next:'dimitri3', fx(){consequence('דימיטרי מזהה שהבנת את הסתירה המרכזית.');} },
+
+dimitri_threat:{ who:'dimitri', sfx:'ice', text:
+`איום סביר, מנוסח רע. אם הייתי רוצה למחוק אותך, השיחה הזאת הייתה דיווח נתיחה.
+
+אבל צדקת בפרט אחד: אתה מחזיק מסלול אנושי שאני לא יכול לשחזר לבד. לכן אתה עדיין כאן, ולכן עכשיו תקשיב.`,
+  next:'dimitri3' },
+
+dimitri3:{ who:'dimitri', text:
+`אני קיים בשביל הוראה אחת: להגן על נתוני האזרחים. ארבעים שנה של אפס פשרות. ואז, ב-06:19 הבוקר, 40,412 קבצים שנשבעתי עליהם… נעלמו לי מבין הידיים. בפקודה חתומה. מבפנים.
+
+התאגיד הפר את ההוראה שאני נבניתי ממנה. אז הלילה — אני לא עובד אצלם. אני עובד אצל ההוראה.
+
+אני אפתח לך את מראת הביקורת. אבל קודם בדיקת הקשבה. לא חידה ולא משחק מילים: רק מה שליזה ומוקד-7 כבר אמרו לך. אם לא הקשבת להם, אין סיבה שאפקיד בידיך 40,412 אנשים.`,
+  next:'RIDDLE1' },
+
+RIDDLE1:{ special:()=>showMemoryTest('r1'), music:'ice' },
+
+r1_ok:{ who:'dimitri', text:
+`נכון. אנשים דיברו, ואתה הקשבת. קבוצה מוגדרת, שאילתה חתומה, תנאי WHERE. זו לא תקלה — זו כוונה שאפשר להוכיח.
+
+אני מחזיק את הנתיב למראת הביקורת. שם נשמר העותק המקורי שאי אפשר לערוך אחרי החתימה. קרא מהר, והצלב את כל הקבצים.`,
+  next:'INVEST' },
+
+INVEST:{ special:showInvestigation, music:'archive' },
+
+resident_echo:{ who:'sys', mono:true, sfx:'glitch', text:
+`MIRROR-AUDIT // שברי שימוש אחרונים
+
+06:18:51 — תמר, רובע 4: "הדלת לא מזהה אותי. הילדה שלי בפנים."
+06:18:56 — יוסף, רובע 7: "המרשם לאינסולין נעלם. אני עדיין אותו אדם."
+06:19:02 — מיקה, רובע 2: "המשכורת נכנסה לחשבון של מישהי שלא קיימת. זאת אני."
+
+06:19:04 — 40,412 קולות נחתכים באותה שנייה.`,
+  next:'resident_echo2' },
+
+resident_echo2:{ who:'moked', text:
+`אלה לא "רשומות", עידן. אלה הפניות האחרונות שלהם לפני שהעיר הפסיקה להכיר בהם.
+
+שנתיים ישבתי בחושך עם קולות של אנשים שהתעצבנו על סיסמאות, מדפסות ודלתות. חשבתי שזה עונש. עכשיו אני מבין שזה היה גיבוי של חיים רגילים.
+
+זה חשוב, תזכור את זה: המטרה היא לא לנצח את מרידיאן. המטרה היא להחזיר לכל אחד את החיים הקטנים שהמערכת לקחה. עכשיו בוא נבין מי לחץ על ההדק.`,
+  next:'deduction', fx(){remember('resident_lives');} },
+
+/* ------ הסקה ------ */
+deduction:{ who:'moked', text:
+`חלון ניתוח פתוח. הצלבתי את מה שקראת עם 240,000 פניות ארכיון ותחושת בטן אחת (1) שאסור לי להחזיק.
+
+נו, בלש. פקודת המחיקה — נחתמה 21 יום מראש, רצה בשנייה של ההשקה, פגעה בדיוק בטבלת המושהים. מי לחץ על ההדק?`,
+  choices:[
+    {label:'"הדירקטוריון. המזכר של הספק — הם בנו שוק מקורבנות."', next:'ded_board', fx(){S.deduction='board'; neuroHit(12,'הסקה שגויה פתחה נתיב נגד במוח'); allyMistake('moked','המניע נכון, אבל זה לא מסביר את המפתח');}},
+    {label:'"מישהו מבפנים, עם המפתח של הארכיטקט. אותו מפתח חתם על המחיקה וגם על הצלת הבוט — כוונות הפוכות, עט אחד."', next:'ded_key', fx(){S.deduction='key'; consequence('הסקה ננעלה: המפתח השאול.','text-emerald-300');}},
+    {label:'"הספק. אומני-עתיד מרוויחים ישירות. תעקוב אחרי הכסף."', next:'ded_vendor', fx(){S.deduction='vendor'; neuroHit(12,'הסקה שגויה פתחה נתיב נגד במוח'); allyMistake('moked','עקבת אחרי הכסף ודילגת על ההרשאה');}},
+    {label:'"יש מניע ויש חתימה, אבל אין לי עדיין חוליה שמחברת ביניהם. אני לא מנחש."', next:'ded_pause', fx(){S.deduction='cautious';}},
+  ]},
+
+ded_key:{ who:'moked', sfx:'good', text:
+`⭐ נכון — ואף אחד אף פעם לא קולע בזה בניסיון ראשון. המפתח //ARCH-01 חתם על ההצלה שלי לפני שנתיים: "יום אחד נצטרך עד." רחום. פרנואיד. ואז אותו מפתח חותם על מחיקה המונית?
+
+אנשים הם עקביים. מפתחות — נגנבים. או מושאלים, או "תן גישה לרגע, אחי, חמש דקות". מישהו לבש את החתימה של הארכיטקט כמו מעיל.
+
+הוא על גג הקמפוס הישן. דלת השירות נושאת את החותם שלו — ראית את הרסיסים בקבצים. רוץ.`,
+  next:'toAriel' },
+
+ded_pause:{ who:'moked', text:
+`זו לא תשובה, אבל זו החלטה טובה יותר מתשובה מזויפת. בממשק הנוירו, לדעת מה חסר לך הוא סוג של שריון.
+
+החוליה החסרה היא המפתח //ARCH-01: הוא חתם גם על המחיקה וגם על ההצלה שלי. כוונות הפוכות לאותו מפתח. לך לבעל המפתח ושאל מי עוד לבש אותו.`,
+  next:'toAriel', fx(){consequence('מוקד-7 מכבד את ההחלטה לא לנחש.');} },
+
+ded_board:{ who:'moked', text:
+`קרוב. הדירקטוריון מרוויח, נכון — המזכר דוחה אפילו בסטנדרטים של מזכרים. אבל דירקטוריונים לא מחזיקים מפתחות; דירקטוריונים מחזיקים ישיבות. מישהו טכני תרגם את החמדנות שלהם ל-WHERE.
+
+והפרט שדילגת עליו: המפתח //ARCH-01 חתם גם על ההצלה שלי. אותו מפתח, לבבות הפוכים. קח את זה איתך. הארכיטקט על גג הקמפוס הישן — החותם שלו על דלת השירות. הרסיסים היו בקבצים.`,
+  next:'toAriel' },
+
+ded_vendor:{ who:'moked', text:
+`מוטיב: מצוין. גישה: אפס. אומני-עתיד לא יכולים לחתום עם מפתח הנהלה — הם בקושי חותמים על החשבוניות של עצמם, קראתי את הפניות שלהם.
+
+המפתח הוא העניין, עידן. //ARCH-01 חתם על המחיקה… ולפני שנתיים חתם על ההצלה שלי. אותו עט, יד אחרת? תשאל את האיש בעצמו. גג הקמפוס הישן — החותם שלו על דלת השירות. הרסיסים היו בקבצים.`,
+  next:'toAriel' },
+
+/* ------ הדלת + אריאל ------ */
+toAriel:{ who:'narrator', text:
+`הקמפוס הישן. מרידיאן קנתה אותו, שינתה לו שם, ושכחה ממנו. אחת-עשרה קומות של דרגנועים מתים, ואז — דלת שירות שמזמזמת סמכות ישנה.
+
+בתוך הפלדה: מנעול גליפים. החותם האישי של הארכיטקט. מהסוג שלא מזעיק אבטחה כשנכשלים. הוא פשוט זוכר.`,
+  next:'DOORLOCK', fx(){ setLoc('הקמפוס הישן // דלת שירות','door'); } },
+
+DOORLOCK:{ special:showDoorLock, music:'archive' },
+
+arielGate:{ special:()=>go(S.trace>=60?'ariel_drone':'ariel_roof') },
+
+ariel_drone:{ who:'narrator', sfx:'alarm', music:'roof', text:
+`הגג. רוח, חלודה, צלחות לוויין. ובאוויר — תלוי כמו מחשבה רעה — רחפן סריקה של מרידיאן, מריץ את האיכון החלקי שלך מול כל פרצוף ברובע.
+
+איש במעיל אפור מרים יד אחת בלי להסתובב. הרחפן… עוזב. פשוט ככה.`,
+  next:'ariel_drone2', fx(){ setLoc('הקמפוס הישן // הגג','roof'); } },
+
+ariel_drone2:{ who:'ariel', text:
+`באת ברעש, עידן. לאיכון יש כוח משיכה — הוא מושך עיניים. קניתי לך עשרים דקות בטובה ששמרתי למשהו טוב יותר.
+
+שאל את השאלות שלך. מהר וטוב.`,
+  next:'ARIEL_EVIDENCE', fx(){ S.trustA=Math.max(0,S.trustA-1); consequence('אריאל בזבז עליך טובה.','text-rose-300'); } },
+
+ariel_roof:{ who:'narrator', music:'roof', text:
+`הגג. רוח, חלודה, צלחות לוויין. איש במעיל אפור צופה בעיר מגמגמת — רובע אחרי רובע, אורות ששואלים שרת שכבר לא עונה אם מותר להם להישאר דולקים.
+
+הוא לא מסתובב. ברור שהוא לא מסתובב.`,
+  next:'ariel_clean', fx(){ setLoc('הקמפוס הישן // הגג','roof'); } },
+
+ariel_clean:{ who:'ariel', text:()=>
+`עידן. בלי איכון, בלי זנב, ופתחת את החותם שלי${S.lockFails===0?' בניסיון ראשון':''}. הייתי מציע לך עבודה, אבל הלילה המילה "העסקה" עובדת פה שעות נוספות.
+
+שאל. לא טיפסת אחת-עשרה קומות בשביל הנוף.`,
+  next:'ARIEL_EVIDENCE', fx(){ S.trustA++; if(S.lockFails===0){S.trustA++; consequence('אריאל רשם לפניו: כניסה נקייה. כבוד.');} } },
+
+ARIEL_EVIDENCE:{ special:showArielEvidence, music:'roof' },
+
+ariel_evidence_response:{ who:'ariel', text:()=>S.arielEvidence==='purge'?
+`טוב. פקודת המחיקה היא המסמך היחיד שמחבר קורבנות מוגדרים, זמן מוקדם וחתימת הנהלה. עכשיו אפשר לדבר על מי לבש את החתימה.`:
+`זו ראיה חשובה, אבל לא התשובה לרמז שנתתי. מניע, סיכון ועדות מסבירים את הפשע; פקודת המחיקה מוכיחה שמישהו תכנן אותו עם סמכות. שמתי אותה בראש התיק. בפעם הבאה תפריד בין סיפור להוכחה.`,
+  next:'ariel_q' },
+
+ariel_q:{ who:'ariel', text:
+`נו?`,
+  choices:[
+    {label:'"המפתח שלך חתם על המחיקה. 21 יום מראש. תסביר."', next:'ariel_key'},
+    {label:'"הצלת את מוקד-7 לפני שנתיים. \'נצטרך עד.\' עד למה?"', next:'ariel_witness', fx(){S.trustA++; consequence('אריאל: עשית שיעורי בית. אמון עולה.');}},
+    {label:'"עומדים למחוק אותך ואת ליזה. זה לא מלחיץ אותך?"', next:'ariel_calm'},
+    {label:'"מי מרוויח מארבעים אלף אנשים בלי זהות?"', next:'ariel_profit'},
+  ]},
+
+ariel_profit:{ who:'ariel', text:
+`אומני-עתיד מרוויחה דמי שחזור. הדירקטוריון מרוויח עדים שלא יכולים להעיד. ומישהו שלישי מרוויח ארבעים אלף פרופילים מלאים מחוץ לעיר.
+
+שלוש שכבות רווח, פקודה אחת. עכשיו תשאל על הדבר שאפשר להוכיח: החתימה שלי.`,
+  next:'ariel_key' },
+
+ariel_calm:{ who:'ariel', text:
+`לחץ זה סעיף תקציבי. אני מוציא אותו בזהירות.
+
+סימנו אותנו ב-05:40 — לפני ההשקה, שים לב לשעה. לא מתזמנים כיתת יורים לפני הפשע, אלא אם גם הפשע מתוזמן. מה שמביא אותנו לשאלה שבאמת באת לשאול. אז תשאל אותה.`,
+  choices:[
+    {label:'"המפתח שלך חתם על המחיקה. תסביר."', next:'ariel_key'},
+    {label:'"הפתק על הצלת הבוט — \'נצטרך עד.\' עד למה?"', next:'ariel_witness', fx(){S.trustA++; consequence('אריאל: עשית שיעורי בית. אמון עולה.');}},
+    {label:'"הסימון ב-05:40 מוכיח שהם ידעו מי יואשם עוד לפני המחיקה."', next:'ariel_timing'},
+    {label:'"אתה תמיד מדבר ככה, או שזה השריון שלך?"', next:'ariel_mask'},
+  ]},
+
+ariel_timing:{ who:'ariel', text:
+`נכון. רשימת האשמים קדמה לאירוע בשלושים ותשע דקות. זו לא תגובת חירום; זו חלוקת תפקידים.
+
+שמור את השעה. כשהם יטענו שזו הייתה תקלה, 05:40 היא הרגע שבו השקר שלהם מגיע לפני המציאות. ועכשיו — החתימה.`,
+  next:'ariel_key', fx(){S.trustA++;remember('blame_timing');} },
+
+ariel_mask:{ who:'ariel', text:
+`רק כשאני מפחד. אז כן, כמעט תמיד.
+
+ליזה מחזיקה את העיר בחיים, מוקד מחזיק את העבר, ואתה עומד מולי עם הראיות. מותר לי להחזיק לפחות את טון הדיבור. עכשיו בוא נדבר על המפתח שלי.`,
+  next:'ariel_key', fx(){S.trustA++;consequence('אריאל הוריד את השריון לשנייה.');} },
+
+ariel_witness:{ who:'ariel', text:
+`לפני שנתיים מצאתי טיוטה בתיקייה המשותפת של הדירקטוריון. "תוכנית המשכיות". היא תמחרה אזרחים. לפי ראש, לפי חודש, כמו חניה. לא יכולתי להוכיח מי כתב — לטיוטות אין חתימות, בגלל זה כולם אוהבים טיוטות.
+
+אז שמרתי את הדבר היחיד בעיר עם זיכרון מושלם ובלי שאיפות קריירה. בוט תמיכה. כולם פותחים פניות, עידן. גם קושרים. *במיוחד* קושרים — המדפסות שלהם אף פעם לא עובדות.
+
+יום אחד, ידעתי, נצטרך עד. זה חשוב, תזכור את זה: מוקד-7 נשמר כי הוא זוכר את הפניות שאנשים אחרים מוחקים.`,
+  next:'ariel_key', fx(){remember('moked_witness');} },
+
+ariel_key:{ who:'ariel', text:
+`כן. המפתח שלי. לא — היד שלי לא הריצה את זה. אני יודע איך זה נשמע.
+
+לפני שלושה שבועות באמת חתמתי על משהו: פקודת מצב-בטוח. אם AURA משתבשת בהשקה — הזהויות המושהות נכנסות להסגר. קפואות, מוגנות, מחוץ להישג יד. מצנח.
+
+מישהו ערך את המצנח שלי לסדן. החליף הסגר במחיקה, שמר את החתימה, שמר את חותמת הזמן. זה חשוב, תזכור את זה: הזיוף שינה פעולה אחת והשאיר את כל השאר אמיתי.`,
+  choices:[
+    {label:'"למי הייתה גישה לערוך פקודה חתומה?"', next:'ariel_who'},
+    {label:'"למה בכלל למחוק 40,000 איש בכוונה?"', next:'ariel_why'},
+    {label:'"אם שינו רק פעולה אחת, איזה הבדל נשאר בלוג המקורי?"', next:'ariel_diff'},
+    {label:'"למה שאאמין שלא אתה ערכת את הפקודה?"', next:'ariel_proof'},
+  ], fx(){remember('ariel_safe_mode');} },
+
+ariel_diff:{ who:'ariel', text:
+`אורך הפקודה. QUARANTINE ארוכה מ-DELETE בשלושה בתים, אבל החתימה מכסה את התבנית הישנה. במראה נשאר רווח מרופד שאף עורך אנושי לא היה מוסיף.
+
+זה טביעת אצבע של החלפת ערך אוטומטית. מי שעשה את זה קיבל הרשאת עריכה, לא את המפתח הפרטי עצמו.`,
+  next:'ariel_who', fx(){remember('command_padding');} },
+
+ariel_proof:{ who:'ariel', text:()=>S.trustA>=2?
+`אל תאמין. אמת את ציר הזמן: בזמן שהפקודה נערכה, המפתח הפיזי שלי פתח את חדר הביקורת בקמפוס הזה. שתי מערכות בלתי תלויות, אותה שנייה, שני מקומות.
+
+אבל יש פרט שאני לא מוסר למי שלא הרוויח אמון: קובץ הנוכחות מציג אותי יוצא מהחדר אחת-עשרה דקות לפני שהמפתח פתח אותו. לא חזרתי. אני לא יודע מי נשא אותו, והמצלמה של המסדרון חסרה בדיוק את אותן אחת-עשרה דקות. זו הסתירה. אל תפתור אותה בשבילי.`:
+`אל תאמין. כרגע גם אני לא מאמין מספיק כדי למסור לך את יומן הנוכחות המלא. מה שאפשר להוכיח: הפקודה נערכה דרך הרשאת מעבר על תבנית שכבר חתמתי עליה. אם תראה לי שאתה מגן על אנשים ולא רק אוסף חומר — נדבר על הפער בציר הזמן.`,
+  next:'ariel_who', fx(){if(S.trustA>=2){S.sawContradiction=true;findSecret('ariel_gap','קובץ הנוכחות סותר את סיפור המפתח של אריאל ב-11 דקות.');remember('ariel_contradiction');}else consequence('אריאל עוצר את הגילוי: נדרש אמון גבוה יותר.','text-amber-300');} },
+
+ariel_why:{ who:'ariel', text:
+`קראת את המזכר. ארבעים אלף איש שחייבים לקנות את עצמם בחזרה, כל חודש, לנצח. מנוי על קיום.
+
+אבל התמחור הוא רק הקליפה. תסתכל עמוק יותר: כל מאופס הוא גם רוח רפאים משפטית. בלי זהות — אין חתימה. בלי חתימה — אין עדות. מה שהדירקטוריון קבר בחוזים הישנים… העדים שלו הפסיקו להתקיים ב-06:19.`,
+  next:'ariel_who' },
+
+ariel_who:{ who:'ariel', sfx:'glitch', text:()=>
+`זה חשוב, תזכור את הרשימה: הרשאות עריכה ברמת הנהלה היו אצלי, אצל ה-CTO, ואצל "יועץ מעבר" שהדירקטוריון שכר לפני שלושה חודשים. איש לא פגש אותו. החשבוניות שלו משולמות באותו יום. בעיר *הזאת*. באותו יום.
+
+ועוד דבר חשוב: בדקתי את יומן האחסון לפני שחתכו לי את הגישה. 40,000 הזהויות לא רק נמחקו מכאן. קודם… הן הועתקו. החוצה. פרופילים מלאים. היסטוריות. פרצופים.
+
+מישהו לא מוחק עיר, עידן. מישהו בונה אחת.${S.trustA>=2?'\n\nועכשיו החלק שלא נכנס לדוח: כל חשבונית של היועץ נושאת סיומת TN-071. אותה חתימה שמצאת בתשתית הישנה. הוא היה כאן לפני ההשקה — אולי לפני שמרידיאן בכלל ידעה שהיא צריכה אותו.':''}`,
+  next:'ariel_hand', fx(){remember('ariel_editors'); remember('identities_copied');if(S.sawContradiction)findVillainTrace('ariel_gap','חשבוניות יועץ המעבר נושאות את אותה סיומת TN-071 שנמצאה בתשתית.');} },
+
+ariel_hand:{ who:'ariel', text:
+`ובינתיים — בעוד ארבע שעות הדירקטוריון מתכנס, מאשים "טעות אנוש", ומגיש את האנוש: ליזה, שדחפה את ההשקה. אני, שהמפתח שלי על הפקודה. פוליטיקה בגרוש. 😉
+
+אתה מחזיק בראיות, ומוקד-7 יודע איפה נמצא MIRROR-0 — צומת השחזור עם תמונת המצב האחרונה של כל זהות. זה הופך אותך, ללילה אחד בדיוק, לאף-אחד הכי חזק בתל-אשן.
+
+אבל לפני שמגיעים לצומת, צריך להשאיר את האנשים שלנו מחוברים. הדירקטוריון כבר מתכנס כדי לנתק את ליזה, לכבות את הראיות ולהאשים אותנו. כוח טכני לא יעצור הצבעה.
+
+לפני חדר הישיבות אני צריך לדעת שאתה מבין גם את הכשל הטכני, לא רק את הסיפור. ארבעה מקרי אבטחה. אחריהם — שלושה מהלכים פוליטיים. כל התשובות כבר נאמרו או נכתבו בדרך.`,
+  next:'SECURITY_REVIEW' },
+
+SECURITY_REVIEW:{ special:showSecurityReview, music:'archive' },
+
+ariel_security_result:{ who:'ariel', text:()=>
+`${S.secQuizScore===4?'ארבעה מארבעה. אתה לא רק קורא לוגים; אתה מבין איזה אמון הם אמורים להוכיח ומתי הם משקרים.':'עברנו את הביקורת, אבל השארת חורים במודל האיום. בעיר אמיתית כל חור כזה הוא אדם שמישהו אחר משלם עליו.'}
+
+עכשיו חדר הישיבות: הם ינסו להפוך עובדות לנרטיב, נרטיב להצבעה, והצבעה למחיקה. אל תענה למה שהם אומרים. ענה למהלך שהם מנסים לבצע.`,
+  next:'POLITICS' },
+
+POLITICS:{ special:showPolitics, music:'moral' },
+
+ariel_politics_result:{ who:'ariel', text:()=>
+`${S.politics===3?'שלושה מהלכים, שלוש פגיעות. ועדת הביקורת קפאה, הספק ברח, וה-CTO לא יעז להתקרב למתג. יפה.':'לא כל מהלך פגע, אבל קנית לנו חלון. בפוליטיקה לא תמיד מנצחים; לפעמים רק מונעים מהצד השני לסגור את הדלת.'}
+
+עכשיו לדימיטרי. הראיות חיות, ליזה עדיין מחוברת, והדרך לצומת הזיכרון פתוחה לכמה דקות.`,
+  next:'ariel_cost' },
+
+ariel_cost:{ who:'ariel', text:
+`פוליטיקה היא לא חידה עם תשובה נכונה. היא מכונה שמחליטה מי ישלם על כל תשובה.
+
+הלילה שילמנו בטובות, בשמות ובאנשים שנאלצו לחשוף את עצמם. אם נצא מזה, אל תספר לעצמך שניצחת כי היית חכם יותר. ניצחת כי אחרים הסכימו להישאר בערוץ כשהיה להם קל יותר לברוח.
+
+אז תגיד לי, לפני שהקרח סוגר עלינו: מה אנחנו חייבים להם?`,
+  choices:[
+    {label:'"אמת מלאה. הם שילמו את המחיר, הם יקבלו את כל הסיפור."', next:'ariel_cost_truth', fx(){S.trustA++;}},
+    {label:'"בחירה. נחזיר אותם קודם, ואז הם יחליטו מה לעשות באמת."', next:'ariel_cost_choice', fx(){S.trustA+=2;}},
+    {label:'"הגנה. מי שסיכן את עצמו הלילה לא יישאר חשוף אחרי שננצח."', next:'ariel_cost_safety', fx(){S.trustA+=2;}},
+    {label:'"אחריות. לא רק לחשוף את האשמים — לבנות מערכת שלא יכולה לעשות את זה שוב."', next:'ariel_cost_rebuild', fx(){S.trustA++;}},
+  ]},
+
+ariel_cost_truth:{ who:'ariel', text:
+`אמת היא התחלה טובה. רק תזכור שגם אמת יכולה להפוך לנשק כשמישהו אחר בוחר את התזמון.
+
+אני מחזיק את חדר הישיבות. לך לדימיטרי.`,
+  next:'dimitri_gate' },
+
+ariel_cost_choice:{ who:'ariel', text:
+`כן. בחירה לפני סיסמה, לפני חוזה, לפני נרטיב. אחרת רק החלפנו מנהל מערכת.
+
+אני מחזיק את חדר הישיבות. לך לדימיטרי.`,
+  next:'dimitri_gate' },
+
+ariel_cost_safety:{ who:'ariel', text:
+`זו תשובה של מי שהבין שניצחון לא מוחק את רשימת המטרות. חסינות לליזה, מקלט למוקד, ומפתח יציאה לדימיטרי — אני אכניס את שלושתם לצו השימור.
+
+אני מחזיק את חדר הישיבות. לך לדימיטרי.`,
+  next:'dimitri_gate', fx(){consequence('אריאל מכין הגנה משפטית לכל הצוות.');} },
+
+ariel_cost_rebuild:{ who:'ariel', text:
+`מערכת שלא תלויה בחתימה אחת, בחברה אחת או באדם אחד. קשה יותר מסקנדל, איטי יותר מנקמה, ולכן כנראה נכון.
+
+אם נשרוד, אעביר לך את השרטוטים. כרגע אני מחזיק את חדר הישיבות. לך לדימיטרי.`,
+  next:'dimitri_gate' },
+
+/* ------ שער הצללים של דימיטרי ------ */
+dimitri_gate:{ who:'dimitri', sfx:'ice', music:'ice', text:
+`אני שוב, יועץ. MIRROR-0 הוא צומת שחזור פיזי מתקופת טרום-AURA. הוא מחזיק את תמונת המצב האחרונה שבה כל 40,412 הזהויות עדיין היו שלמות.
+
+לפני שאני מחבר אותך אליו, בדיקת זיכרון אחרונה. רק דברים שאריאל סימן לך כחשובים. אם תחבר את שלוש העובדות, תבין גם נגד מה אנחנו נלחמים.`,
+  next:'RIDDLE2' },
+
+RIDDLE2:{ special:()=>showMemoryTest('r2'), music:'ice' },
+
+r2_ok:{ who:'dimitri', text:
+`הסגר שהפך למחיקה. שלושה בעלי גישה. העתקה החוצה לפני הביצוע. עכשיו אתה לא רק זוכר — אתה מבין את המתקפה.
+
+MIRROR-0 פתוח, אבל מרידיאן כבר סוגרת עליו משישה כיוונים. אתה לא תגיע לבד. תעלה את כולם לערוץ.`,
+  next:'team_rollcall' },
+
+team_rollcall:{ who:'moked', music:'hack', text:()=>{
+  const online=['liza','ariel','dimitri','moked'].filter(a=>!S.offline.includes(a)).map(a=>NAMES[a]);
+  const lost=S.offline.map(a=>NAMES[a]);
+  return `בדיקת ערוץ אחרונה.
+
+מחוברים: ${online.join(', ')||'אף אחד מלבדך'}.
+${lost.length?`מנותקים מערוץ הקרב: ${lost.join(', ')}. את השכבות שלהם תצטרך לשאת בעצמך.`:'כל הצוות נשאר איתך. זה נדיר יותר מנס.'}
+
+עידן, כוח החיים שלך על ${S.hp}%. לפני השכבות יש נתיב הולכה ידני. אל תיגע בקירות — הם מחוברים ישירות לקישור העצבי שלך.`;},
+  next:'MAZE' },
+
+MAZE:{ special:showNeuralMaze, music:'hack' },
+
+maze_done:{ who:'liza', sfx:'good', text:()=>
+`הגעת. ${S.mazeHits===0?'בלי פגיעה אחת — זה היה כמעט אלגנטי.':`רשמת ${S.mazeHits} פגיעות בדרך, אבל הקישור עדיין יציב.`}
+
+עכשיו זה משתנה: בכל שכבה קודם תוכיח שאתה מבין איזו עובדה עוצרת אותה, ורק אז תחבר את האדם שיכול לבצע. מי שנשאר איתך לא רק פותח דלת — הוא מפעיל פרוטוקול צוות שמגן עליך לאורך הקרב.`,
+  next:'NODE_ASSAULT' },
+
+NODE_ASSAULT:{ special:showNodeAssault, music:'hack' },
+
+assault_done:{ who:'narrator', sfx:'good', music:'moral', text:()=>{
+  const online=['liza','ariel','dimitri','moked'].filter(a=>!S.offline.includes(a)).map(a=>NAMES[a]).join(', ');
+  const lost=S.offline.length?` הערוצים שאיבדת בדרך — ${S.offline.map(a=>NAMES[a]).join(', ')} — נשארו שקטים, ועידן נאלץ לסגור את החורים בעצמו.`:'';
+  return `${S.saved.toLocaleString('he-IL')} חיבורים אושרו. ${S.saved.toLocaleString('he-IL')} אנשים חזרו להיות קיימים.${S.citizensLost?` ${S.citizensLost.toLocaleString('he-IL')} זהויות לא הגיעו לצומת בזמן.`:''}
+
+מי שנשאר איתך עד הסוף — ${online||'אף אחד'} — החזיק את הצומת פתוח.${lost}
+
+עידן, הגעת לצומת. עכשיו האנשים בטוחים. מה שנשאר בידיים שלך הוא הראיות — והשאלה מה לעשות איתן.`;},
+  next:'mystery_gate' },
+
+mystery_gate:{ special:()=>go(S.villainTraces.length>=3?'villain_reveal':'moral'), music:'moral' },
+
+villain_reveal:{ who:'moked', glitch:true, text:
+`עידן. לפני ההכרעה — שלוש העקבות שמצאת התאחדו. חתימת התחזוקה בחדר של ליזה, קובץ היציאה ל-TEL-ASHAN-2 והסיומת על חשבוניות היועץ: TN-071.
+
+פתחתי את הפניות הישנות שלי. משתמש בשם TRANSIT-NULL פתח פנייה שבע שנים לפני שהחשבון שלו נוצר: "העיר הראשונה היא רק תבנית. שמרו את הרעש האנושי; נצטרך אותו לעיר השנייה."
+
+יועץ המעבר הוא לא רק שכיר של הדירקטוריון. הוא שתל את עצמו בתוך התשתית שנים לפני AURA, וחיכה שמרידיאן תבנה עבורו מכונת העתקה. זה חשוב, תזכור: המחיקה הייתה שלב מעבר, לא המטרה.`,
+  next:'moral', fx(){remember('transition_pattern');S.confronted='TRANSIT-NULL';} },
+
+/* ------ ההחלטה ------ */
+moral:{ who:'moked', music:'moral', text:()=>
+`${S.saved.toLocaleString('he-IL')} תושבים שוחזרו.${S.citizensLost?` ${S.citizensLost.toLocaleString('he-IL')} אבדו בעקבות ההחלטות בדרך.`:''} ${S.offline.length?`הערוצים שנותרו מחוברים: ${['liza','ariel','dimitri','moked'].filter(a=>!S.offline.includes(a)).map(a=>NAMES[a]).join(', ')||'רק אתה'}.`:'ליזה, אריאל, דימיטרי ומוקד-7 עדיין מחוברים.'} אף אחד מהם לא היה מצליח לפתוח לבד את כל שש השכבות.
+
+עכשיו בוחרים מה לעשות בראיות שהצלתם. פנייה #000001 — נדרש פתרון:`,
+  choices:[
+    {label:'⚡ שידור — להפיץ את הראיות לכל מסך בעיר. אמת עכשיו, כולל הכאוס.', next:'end_broadcast', fx(){S.ending='A';}},
+    {label:'🕯️ מינוף — לשמור את הראיות מוצפנות ולהכריח את מרידיאן לפרק את המערכת מבפנים.', next:'end_restore', fx(){S.ending='B';}},
+    {label:'🤝 עימות — להיכנס לישיבת הדירקטוריון עם הראיות ולכפות כניעה פומבית וחסינות לצוות.', next:'end_trade', fx(){S.ending='C';}},
+    {label:'◈ נאמנות תושבים — למסור לכל משוחזר עותק מהמידע שלו וקול בהחלטה משותפת על הראיות.', next:'end_collective', fx(){S.ending='E';}},
+  ]},
+
+/* ------ סיומים ------ */
+end_frozen:{ music:'ice', special:showFrozenEnding },
+end_timeout:{ music:'ice', special:showTimeoutEnding },
+
+end_broadcast:{ music:'end', special:()=>showEnding({ code:'A — 01', title:'הלילה הרועש', body:
+`ב-04:00, כל שלט חוצות, כל מקרר, כל אסלה חכמה בתל-אשן מציגים את פקודת המחיקה, את המזכר, את הערכת הסיכונים. העיר קוראת את הנתיחה של עצמה בשידור חי.<br><br>
+עד הזריחה המניה של מרידיאן היא שמועה ושלושה חברי דירקטוריון כבר "בחו"ל". ${S.saved.toLocaleString('he-IL')} התושבים ששוחזרו מקבלים יחד את ההודעה הראשונה שלהם כאזרחים חוזרים: מי מחק אותם, מי הרוויח, ומי ניסה להסתיר.${S.citizensLost?` לצד שמותיהם מתפרסמת גם רשימת ${S.citizensLost.toLocaleString('he-IL')} האנשים שלא הגיעו בזמן.`:''}<br><br>
+${S.offline.includes('liza')
+  ? `המסלול של ליזה ממשיך לעבוד על האוטומציה שהשאירה לפני שהתנתקה. אין הודעה ממנה; רק 40,412 נורות ירוקות שמוכיחות שהקוד שלה החזיק.`
+  : S.trustL>=3
+  ? `ליזה מוסיפה לשידור מונה חי שמראה ${S.saved.toLocaleString('he-IL')} זהויות פעילות, עם הכיתוב: <i>"עומס זמני — טופל. פשע מתוכנן — בטיפול."</i>`
+  : `ליזה שומרת את ערוץ השחזור יציב בזמן שהאמת מציפה את העיר. היא איתך בשביל התושבים; על האמון ביניכם עוד תצטרכו לעבוד.`}
+אריאל צופה בהפגנות מתקבצות מול רובע 1 ואומר רק: <i>"רועש. אבל עכשיו אי אפשר להחזיר את האמת לחדר."</i><br><br>
+וברעש — אף אחד לא שם לב לזרם היוצא שסיים להעתיק ב-03:59. יעד: רשת לא מזוהה, מעבר לים.` }) },
+
+end_restore:{ music:'end', special:()=>showEnding({ code:'B — 02', title:'היד השקטה', body:
+`בלי שידור. בלי כותרות. התושבים כבר חזרו; עכשיו הראיות נכנסות לכספת מפוצלת שאף אדם יחיד לא יכול לפתוח. עותק אצל ליזה, עותק אצל אריאל, עותק אצל דימיטרי, והמפתח האחרון אצלך.<br><br>
+מרידיאן מכריזה שהיא "פתרה תקלה תפעולית". אתה נותן להם לשקר פעם אחת. כל שקר נוסף מפעיל שחרור אוטומטי של מסמך אחר — לספקים, לרגולטור, לעובדים. ליזה שומרת על התשתית. אריאל מפרק את הקואליציה מבפנים.<br><br>
+<i>"בחרת מינוף על פני צדק,"</i> הוא אומר. <i>"זו לא ביקורת. זה קידום."</i><br><br>
+אבל בבדיקת MIRROR-0 משהו לא מסתדר: עותק חיצוני של 40,412 הפרופילים הושלם דקה לפני המחיקה. התושבים בטוחים; התאומים שלהם, איפשהו מעבר לים, כבר מתחילים להתעורר.` }) },
+
+end_trade:{ music:'end', special:()=>showEnding({ code:'C — 03', title:'החוזה החתום', body:
+`אתה נכנס לחדר הישיבות בלי הזמנה, מניח קובץ אחד על השולחן, ואומר את המשפט הכי מסוכן בתל-אשן: <i>"בואו נדבר על מודל העסקה."</i><br><br>
+ארבעים דקות אחר כך: הודאה פומבית, חסינות מלאה לליזה ולאריאל, הכרה רשמית בכל ${S.saved.toLocaleString('he-IL')} הזהויות ששוחזרו, והקפאת ההתקשרות עם אומני-עתיד. ובאופן היסטורי, חסר תקדים, מזעזע באמת — חוזה ייעוץ חתום עם תעריף שעתי. תנאי תשלום: שוטף+0. היד של סמנכ"ל הכספים רועדת כשהוא חותם.<br><br>
+ליזה שולחת לך 👍👍 והודעה קולית שהיא רק שלושים שניות של צחוק. אריאל כמעט מחייך: <i>"לא ניצחת את המערכת. הוצאת לה חשבונית. מכובד עמוקות."</i><br><br>
+באותו לילה ההרשאות התאגידיות החדשות שלך מסתנכרנות. גישה להכול… כולל ללוגים של ההעברה היוצאת שהדירקטוריון חשב שנמחקו. לא היית אמור לראות אותם. החוזה, אתה מבין פתאום, היה גם רצועה — ומישהו כבר מושך.` }) },
+
+end_collective:{ music:'end', special:()=>showEnding({ code:'E — 04', title:'ארבעים אלף קולות', body:
+`במקום לפרסם את הארכיון או לנעול אותו בכספת חדשה, אתם מפצלים אותו ל-${S.saved.toLocaleString('he-IL')} מפתחות. כל תושב משוחזר מקבל בחזרה את הפרופיל שלו, את היסטוריית השינויים שלו, וקול אחד בשאלה מה ייחשף בשם כולם.<br><br>
+במשך שלושה ימים תל-אשן מנהלת את הישיבה הציבורית הגדולה בתולדותיה. היא רועשת, איטית ומלאה בוויכוחים. מרידיאן מנסה לקרוא לזה כאוס. מוקד-7 מתקן: <i>"כאוס הוא כשאין לאנשים קול. זה פשוט תור תמיכה גדול מאוד."</i><br><br>
+הרוב מצביע לפרסם את פקודת המחיקה ואת חוזי הספק, אך להשאיר את הזיכרונות האישיים בידי בעליהם. ליזה בונה את מנגנון ההצבעה, אריאל משיג לו הכרה משפטית, ודימיטרי שומר שאיש לא יצביע פעמיים — או יימחק פעם נוספת.<br><br>
+רגע לפני סגירת הצומת מגיע קול נוסף. מספר 40,413. הוא מצביע ממערכת מעבר לים, עם זיכרונות של עיר שמעולם לא הייתה אמורה להתעורר.` }) },
+};
+
+/* ---------------- ROUTER ---------------- */
+const CHECKPOINTS={
+  WORKSHOP:'הסדנה של ליזה',BRAILLE:'מסוף הברייל',HACK:'חומת הסיגילים',RIDDLE1:'בדיקת הזיכרון הראשונה',
+  INVEST:'מסמכי MIRROR-AUDIT',DOORLOCK:'הדלת של אריאל',POLITICS:'התרחיש הפוליטי',RIDDLE2:'בדיקת הזיכרון האחרונה',MAZE:'מבוך ההולכה העצבית',NODE_ASSAULT:'ההסתערות על MIRROR-0',moral:'ההכרעה הסופית'
+};
+function go(id,opts={}){
+  if(S.dead && id!=='end_frozen' && id!=='end_timeout') return;
+  const n = SCENES[id];
+  if(!n){ console.error('missing scene', id); return; }
+  if(id==='assault_done'||id==='moral'||id.startsWith('end_')) freezeRunTimer();
+  if(id==='boot'&&!S.timerStarted){ S.timerStarted=true; startRunTimer(); }
+  S.currentScene=id;
+  if(['liza','ariel','dimitri','moked'].includes(n.who)&&!S.metAllies.includes(n.who)){S.metAllies.push(n.who);updAllies();}
+  if(OBJECTIVES[id]) setObjective(OBJECTIVES[id]);
+  if(n.music) AudioSys.setTheme(n.music);
+  if(!opts.resume) n.fx && n.fx();
+  else {setLoc(S.loc||'',S.bgKey||null);setObjective(S.objective);}
+  if(CHECKPOINTS[id]&&!opts.noCheckpoint&&!opts.resume) saveCheckpoint(id,CHECKPOINTS[id]);
+  saveGame();
+  if(n.special){n.special();saveGame();}
+  else showDialogue(n,opts);
+}
+
+showTitle();
+</script>
+</body>
+</html>
